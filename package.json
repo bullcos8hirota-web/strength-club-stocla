@@ -1,0 +1,15 @@
+{
+  "name": "strength-club-stocla",
+  "private": true,
+  "description": "Strength Club ストクラ（会員向けトレーニング記録 PWA）",
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.js -i src/input.css -o app.css --minify",
+    "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
+    "serve": "node test/server.js 8090",
+    "icons": "node tools/make-icons.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "tailwindcss": "3.4.17"
+  }
+}

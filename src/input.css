@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+        /* Brand palette & smooth mobile UX */
+        body {
+            background-color: #F9F7F7;
+            color: #112D4E;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        .tap-active:active {
+            transform: scale(0.95);
+            transition: transform 0.08s ease;
+        }
+        .cover-grid {
+            background-image:
+                linear-gradient(rgba(219, 226, 239, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(219, 226, 239, 0.07) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes timerFlash {
+            0%, 100% { background-color: #F9F7F7; }
+            50% { background-color: #3F72AF; }
+        }
+        .flash-alert {
+            animation: timerFlash 0.5s ease-in-out 4;
+        }
+        /* Hide number spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Plate colors harmonized with brand palette */
+        .plate-chip-20   { background-color: #112D4E; border-color: #112D4E; color: #F9F7F7; }
+        .plate-chip-15   { background-color: #3F72AF; border-color: #3F72AF; color: #F9F7F7; }
+        .plate-chip-10   { background-color: #5b89c4; border-color: #3F72AF; color: #F9F7F7; }
+        .plate-chip-5    { background-color: #DBE2EF; border-color: #112D4E; color: #112D4E; }
+        .plate-chip-2_5  { background-color: #F9F7F7; border-color: #3F72AF; color: #112D4E; }
+        .plate-chip-1_25 { background-color: #94a3b8; border-color: #64748b; color: #F9F7F7; }
+        .plate-chip-0_5  { background-color: #cbd5e1; border-color: #64748b; color: #112D4E; }
+        .pb-safe {
+            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+        }
+    
