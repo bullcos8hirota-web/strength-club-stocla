@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Strength Club ストクラ</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#112D4E">
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="ストクラ">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="./fonts/inter.css">
+    <link rel="stylesheet" href="./app.css">
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col bg-sc-white text-sc-navy">
+
+    <!-- ============================================================
+         1. Cover / Start Screen
+    ============================================================ -->
+    <div id="coverScreen" class="fixed inset-0 z-50 bg-sc-navy cover-grid text-sc-white flex flex-col justify-between p-6 overflow-y-auto">
+        <div class="flex items-center justify-between max-w-md w-full mx-auto pt-2">
+            <span class="text-[11px] font-bold tracking-[0.22em] text-sc-light/80 uppercase whitespace-nowrap shrink-0">Official Member App</span>
+        </div>
+
+        <div class="max-w-md w-full mx-auto flex flex-col items-center text-center my-8">
+            <!-- Shield & Barbell SVG Logo -->
+            <div class="w-28 h-28 rounded-3xl bg-sc-blue/25 border-2 border-sc-light/30 flex items-center justify-center shadow-2xl mb-6">
+                <svg class="w-16 h-16 text-sc-white" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M32 6L12 14v16c0 14 8.5 23 20 28 11.5-5 20-14 20-28V14L32 6z" stroke="#DBE2EF" stroke-width="2.6" fill="rgba(63,114,175,0.28)"/>
+                    <line x1="15" y1="30" x2="49" y2="30" stroke="#F9F7F7" stroke-width="3.6"/>
+                    <rect x="19" y="20" width="4.5" height="20" rx="1.5" fill="#F9F7F7" stroke="none"/>
+                    <rect x="40.5" y="20" width="4.5" height="20" rx="1.5" fill="#F9F7F7" stroke="none"/>
+                    <rect x="13.5" y="24" width="3.5" height="12" rx="1" fill="#DBE2EF" stroke="none"/>
+                    <rect x="47" y="24" width="3.5" height="12" rx="1" fill="#DBE2EF" stroke="none"/>
+                </svg>
+            </div>
+            <h1 class="text-4xl font-black tracking-[0.06em] text-sc-white leading-none">
+                STRENGTH<br>CLUB
+            </h1>
+            <div class="mt-3 flex items-center gap-3 w-full max-w-[220px]">
+                <span class="h-px flex-1 bg-sc-light/30"></span>
+                <span class="text-lg font-extrabold tracking-[0.35em] text-sc-light whitespace-nowrap">ストクラ</span>
+                <span class="h-px flex-1 bg-sc-light/30"></span>
+            </div>
+            <p class="mt-4 text-xs font-semibold tracking-[0.2em] text-sc-light/70 uppercase whitespace-nowrap">
+                Linear Progression System
+            </p>
+        </div>
+
+        <div class="max-w-md w-full mx-auto space-y-4 pb-4">
+            <div class="bg-sc-white/10 backdrop-blur-sm border border-sc-light/25 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[10px] font-bold tracking-widest text-sc-light/75 uppercase whitespace-nowrap">次回予定</div>
+                    <div id="coverNextWorkout" class="text-2xl font-black text-sc-white mt-0.5 whitespace-nowrap">Workout A</div>
+                </div>
+                <div class="text-right">
+                    <div id="coverExercisesPreview" class="text-xs font-bold text-sc-light whitespace-nowrap">SQ / BP / DL</div>
+                    <div class="text-[10px] font-bold text-sc-light/70 mt-1 whitespace-nowrap">Standard Program</div>
+                </div>
+            </div>
+
+            <!-- Google ドライブ同期（config.js にクライアント ID があるときだけ表示） -->
+            <div id="coverSync" class="hidden bg-sc-white/10 backdrop-blur-sm border border-sc-light/25 rounded-2xl p-4 space-y-3 text-left">
+                <div class="flex items-center gap-2 min-w-0">
+                    <svg class="w-5 h-5 shrink-0 text-sc-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                    <span id="coverSyncStatus" role="status" aria-live="polite" class="text-xs font-extrabold text-sc-white truncate">記録はこの端末に保存されています</span>
+                </div>
+                <div class="flex gap-2">
+                    <button id="btnSyncLogin" type="button" class="tap-active flex-1 py-3 rounded-xl bg-sc-white text-sc-navy text-sm font-black flex items-center justify-center gap-2 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">Google で同期</button>
+                    <button id="btnSyncTap" type="button" class="hidden tap-active flex-1 py-3 rounded-xl bg-sc-white text-sc-navy text-sm font-black whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">同期するにはタップ</button>
+                    <button id="btnSyncRelogin" type="button" class="hidden tap-active flex-1 py-3 rounded-xl bg-sc-white text-sc-navy text-sm font-black whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">もう一度ログイン</button>
+                    <button id="btnSyncLogout" type="button" class="hidden tap-active px-4 py-3 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 text-sc-white text-sm font-extrabold border border-sc-light/25 whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">ログアウト</button>
+                </div>
+                <p class="text-[11px] font-bold text-sc-light/80 leading-snug">運営者には記録は届きません。あなたの Google ドライブにだけ保存されます。</p>
+            </div>
+
+            <button id="btnStartApp" type="button" class="tap-active w-full py-5 rounded-2xl bg-sc-blue hover:bg-[#35639a] text-sc-white font-black text-lg tracking-wider shadow-xl flex items-center justify-center gap-2 border border-sc-light/25 whitespace-nowrap">
+                <span>トレーニングを開始する</span>
+                <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         2. Main Header
+    ============================================================ -->
+    <header class="sticky top-0 z-30 bg-sc-navy text-sc-white shadow-md px-4 py-3">
+        <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-sc-blue flex items-center justify-center border border-sc-light/20 shrink-0">
+                    <svg class="w-5 h-5 text-sc-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M5 8v8M19 8v8M2 10v4M22 10v4"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-sm font-black tracking-wider leading-none whitespace-nowrap">STRENGTH CLUB</div>
+                    <div class="text-[10px] font-bold text-sc-light tracking-widest mt-0.5 whitespace-nowrap">ストクラ • Strength Tracker</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btnToggleWorkoutHeader" type="button" class="tap-active px-3 py-2 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-xs font-extrabold flex items-center gap-1 border border-sc-light/20 whitespace-nowrap shrink-0">
+                    <span id="currentWorkoutBadge">Workout A</span>
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                </button>
+                <button id="btnShowCover" type="button" title="表紙に戻る" class="tap-active w-9 h-9 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 text-sc-white flex items-center justify-center border border-sc-light/20 shrink-0">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                </button>
+            </div>
+        </div>
+        <!-- Google ドライブ同期の状態（ログイン中だけ表示。押すと同期する） -->
+        <div id="headerSync" class="hidden max-w-lg mx-auto mt-2">
+            <button id="btnHeaderSync" type="button" class="tap-active w-full flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sc-white/10 hover:bg-sc-white/20 border border-sc-light/15 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">
+                <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-sc-light/50 shrink-0" aria-hidden="true"></span>
+                <span id="headerSyncStatus" role="status" aria-live="polite" class="text-[11px] font-extrabold text-sc-light truncate">Google ドライブ</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         3. Main Content
+    ============================================================ -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-56">
+
+        <!-- Tab 1: Active Workout (記録する) -->
+        <section id="tabWorkout" class="space-y-5 fade-in">
+            <!-- Session Summary Card -->
+            <div class="bg-sc-light border-2 border-sc-blue/25 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="space-y-2 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="workoutTitle" class="text-2xl font-black text-sc-navy leading-none whitespace-nowrap">Workout A</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="sessionDateInput" class="text-xs font-extrabold text-sc-navy/70 whitespace-nowrap shrink-0">日付:</label>
+                        <input type="date" id="sessionDateInput" class="text-xs font-extrabold bg-sc-navy text-sc-white px-2.5 py-1.5 rounded-lg border border-sc-light/30 focus:outline-none focus:ring-2 focus:ring-sc-blue">
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div class="text-[11px] font-extrabold text-sc-navy/70 whitespace-nowrap">完了セット</div>
+                    <div class="text-2xl font-black text-sc-navy leading-none mt-1 whitespace-nowrap">
+                        <span id="completedSetsCount" class="text-sc-blue">0</span>
+                        <span class="text-sc-navy/40 text-lg">/</span>
+                        <span id="totalSetsCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise Cards Container -->
+            <div id="exerciseList" class="space-y-5"></div>
+
+            <!-- Session Note & Complete Button -->
+            <div class="bg-white border-2 border-sc-light rounded-2xl p-4 space-y-3 shadow-sm">
+                <label for="sessionNote" class="block text-xs font-extrabold text-sc-navy whitespace-nowrap">セッションメモ（体調・フォームの気づき）</label>
+                <textarea id="sessionNote" rows="2" placeholder="例: スクワットのボトムが安定。次回は+2.5kg。" class="w-full bg-sc-white border-2 border-sc-light rounded-xl px-3 py-2.5 text-sm font-medium text-sc-navy placeholder-sc-navy/40 focus:outline-none focus:border-sc-blue"></textarea>
+                <button id="btnFinishWorkout" type="button" class="tap-active w-full py-4 rounded-2xl bg-sc-navy hover:bg-[#193d68] text-sc-white font-black text-base tracking-wider shadow-lg flex items-center justify-center gap-2 whitespace-nowrap">
+                    <svg class="w-5 h-5 text-sc-light shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    <span>ワークアウトを完了して保存</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Tab 2: History & Progression (履歴・推移) -->
+        <section id="tabHistory" class="hidden space-y-5 fade-in">
+            <!-- SVG Line Chart Card -->
+            <div class="bg-white border-2 border-sc-light rounded-2xl p-4 space-y-3 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-black text-sc-navy whitespace-nowrap">重量推移グラフ</h2>
+                    <select id="graphExerciseSelect" class="bg-sc-light border border-sc-blue/30 text-sc-navy text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-sc-blue">
+                        <option value="squat">スクワット (ローバー)</option>
+                        <option value="bench">ベンチプレス</option>
+                        <option value="deadlift">デッドリフト</option>
+                        <option value="ohp">オーバーヘッドプレス</option>
+                        <option value="clean">パワークリーン</option>
+                    </select>
+                </div>
+                <div id="graphContainer" class="w-full h-48 bg-sc-white rounded-xl border border-sc-light flex items-center justify-center p-2"></div>
+                <div id="graphStats" class="flex justify-between text-xs font-bold text-sc-navy/80 px-1 whitespace-nowrap"></div>
+            </div>
+
+            <!-- Logged Sessions List -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2 px-1">
+                    <h2 class="text-sm font-black text-sc-navy whitespace-nowrap">トレーニング履歴</h2>
+                    <button id="btnOpenAddHistory" type="button" class="tap-active px-3 py-2 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-xs font-extrabold flex items-center gap-1 shadow-sm whitespace-nowrap shrink-0">
+                        <span>＋ 過去の記録を追加</span>
+                    </button>
+                </div>
+                <div id="historyList" class="space-y-3"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         4. High-Visibility Fixed Rest Timer Bar
+    ============================================================ -->
+    <div id="timerBar" class="fixed bottom-16 left-0 right-0 z-20 px-3 pb-2 pointer-events-none">
+        <div class="max-w-lg mx-auto bg-sc-navy text-sc-white border-2 border-sc-blue rounded-2xl overflow-hidden shadow-2xl pointer-events-auto">
+            <!-- Top Progress Bar -->
+            <div class="w-full h-2 bg-sc-white/15">
+                <div id="timerProgress" class="h-full bg-sc-blue transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+            <div class="px-3 py-2.5 space-y-2">
+                <!-- Top Row: Huge Monospace Countdown + Start/Stop + Reset -->
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span id="timerDot" class="w-3.5 h-3.5 rounded-full bg-sc-light/40 shrink-0"></span>
+                        <span id="timerDisplay" class="font-mono text-3xl font-black tracking-wider text-sc-white tabular-nums leading-none whitespace-nowrap">03:00</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btnTimerToggle" type="button" class="tap-active px-4 py-2.5 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-sm font-black tracking-wide min-w-[72px] whitespace-nowrap shrink-0">
+                            開始
+                        </button>
+                        <button id="btnTimerReset" type="button" class="tap-active px-3.5 py-2.5 rounded-xl bg-sc-white/15 hover:bg-sc-white/25 text-sc-white text-sm font-extrabold whitespace-nowrap shrink-0">
+                            リセット
+                        </button>
+                    </div>
+                </div>
+                <!-- Bottom Row: Quick Presets -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-timer-preset="90" class="timer-preset-btn tap-active py-1.5 rounded-lg bg-sc-white/10 hover:bg-sc-blue text-xs font-extrabold text-sc-light hover:text-sc-white border border-sc-light/15 whitespace-nowrap">90秒</button>
+                    <button type="button" data-timer-preset="180" class="timer-preset-btn tap-active py-1.5 rounded-lg bg-sc-white/10 hover:bg-sc-blue text-xs font-extrabold text-sc-light hover:text-sc-white border border-sc-light/15 whitespace-nowrap">3分</button>
+                    <button type="button" data-timer-preset="300" class="timer-preset-btn tap-active py-1.5 rounded-lg bg-sc-white/10 hover:bg-sc-blue text-xs font-extrabold text-sc-light hover:text-sc-white border border-sc-light/15 whitespace-nowrap">5分</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         5. Fixed Bottom Navigation
+    ============================================================ -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-sc-white border-t-2 border-sc-light pb-safe">
+        <div class="max-w-lg mx-auto grid grid-cols-2 h-16">
+            <button id="navWorkout" type="button" class="tap-active flex flex-col items-center justify-center gap-1 text-sc-blue font-black whitespace-nowrap">
+                <svg class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                <span class="text-xs whitespace-nowrap">記録する</span>
+            </button>
+            <button id="navHistory" type="button" class="tap-active flex flex-col items-center justify-center gap-1 text-sc-navy/50 font-bold whitespace-nowrap">
+                <svg class="w-6 h-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span class="text-xs whitespace-nowrap">履歴・推移</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         6. Modals
+    ============================================================ -->
+
+    <!-- Numeric Keypad Modal -->
+    <div id="keypadModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-sc-white border-t-4 sm:border-2 border-sc-blue w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <h3 id="keypadTitle" class="text-sm font-black text-sc-navy whitespace-nowrap truncate">重量を入力 (kg)</h3>
+                <button type="button" data-close-modal="keypadModal" class="tap-active w-8 h-8 rounded-full bg-sc-light text-sc-navy font-black shrink-0">✕</button>
+            </div>
+            <div class="bg-sc-navy text-sc-white rounded-2xl p-4 text-right font-mono text-4xl font-black tracking-wider">
+                <span id="keypadValue">0</span><span class="text-lg text-sc-light ml-1">kg</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" data-kp="7" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">7</button>
+                <button type="button" data-kp="8" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">8</button>
+                <button type="button" data-kp="9" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">9</button>
+                <button type="button" data-kp="4" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">4</button>
+                <button type="button" data-kp="5" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">5</button>
+                <button type="button" data-kp="6" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">6</button>
+                <button type="button" data-kp="1" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">1</button>
+                <button type="button" data-kp="2" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">2</button>
+                <button type="button" data-kp="3" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">3</button>
+                <button type="button" data-kp="." class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">.</button>
+                <button type="button" data-kp="0" class="kp-btn tap-active py-4 rounded-xl bg-sc-light text-sc-navy text-2xl font-black">0</button>
+                <button type="button" id="btnKpBackspace" class="tap-active py-4 rounded-xl bg-sc-navy/15 text-sc-navy text-xl font-black">⌫</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" id="btnKpClear" class="tap-active py-4 rounded-xl bg-sc-light text-sc-navy font-extrabold text-base whitespace-nowrap">クリア</button>
+                <button type="button" id="btnKpConfirm" class="tap-active py-4 rounded-xl bg-sc-blue text-sc-white font-black text-base shadow-md whitespace-nowrap">決定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plate & Warm-up Calculator Modal -->
+    <div id="plateModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-sc-white border-t-4 sm:border-2 border-sc-blue w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[85vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 id="plateModalTitle" class="text-lg font-black text-sc-navy whitespace-nowrap truncate">プレート計算機</h3>
+                    <p id="plateModalSubtitle" class="text-xs font-bold text-sc-blue whitespace-nowrap">バー 20kg 基準 / 片側につけるプレート</p>
+                </div>
+                <button type="button" data-close-modal="plateModal" class="tap-active w-9 h-9 rounded-full bg-sc-light text-sc-navy font-black shrink-0">✕</button>
+            </div>
+            <div id="plateModalContent" class="space-y-3"></div>
+            <button type="button" data-close-modal="plateModal" class="tap-active w-full py-4 rounded-xl bg-sc-navy text-sc-white font-black text-sm whitespace-nowrap">閉じる</button>
+        </div>
+    </div>
+
+    <!-- Add Past History Modal -->
+    <div id="addHistoryModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-sc-white border-t-4 sm:border-2 border-sc-blue w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[88vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-black text-sc-navy whitespace-nowrap">過去の記録を追加</h3>
+                <button type="button" data-close-modal="addHistoryModal" class="tap-active w-9 h-9 rounded-full bg-sc-light text-sc-navy font-black shrink-0">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="pastDate" class="block text-[11px] font-bold text-sc-navy/70 mb-1 whitespace-nowrap">日付</label>
+                    <input type="date" id="pastDate" class="w-full bg-white border-2 border-sc-light rounded-xl px-3 py-2.5 text-sm font-bold text-sc-navy focus:outline-none focus:border-sc-blue">
+                </div>
+                <div>
+                    <label for="pastWorkoutType" class="block text-[11px] font-bold text-sc-navy/70 mb-1 whitespace-nowrap">メニュー</label>
+                    <select id="pastWorkoutType" class="w-full bg-white border-2 border-sc-light rounded-xl px-3 py-2.5 text-sm font-bold text-sc-navy focus:outline-none focus:border-sc-blue">
+                        <option value="A">Workout A</option>
+                        <option value="B">Workout B</option>
+                    </select>
+                </div>
+            </div>
+            <div id="pastExercisesForm" class="space-y-2.5"></div>
+            <div>
+                <label for="pastNote" class="block text-[11px] font-bold text-sc-navy/70 mb-1 whitespace-nowrap">メモ（任意）</label>
+                <input type="text" id="pastNote" placeholder="例: 先週のトレーニング記録" class="w-full bg-white border-2 border-sc-light rounded-xl px-3 py-2.5 text-sm font-medium text-sc-navy focus:outline-none focus:border-sc-blue">
+            </div>
+            <button id="btnSavePastHistory" type="button" class="tap-active w-full py-4 rounded-xl bg-sc-navy text-sc-white font-black text-base shadow-lg whitespace-nowrap">この記録を保存する</button>
+        </div>
+    </div>
+
+    <!-- Confirm / Message Modal -->
+    <div id="messageModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-sc-white border-2 border-sc-blue w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+            <h3 id="msgTitle" class="text-lg font-black text-sc-navy whitespace-nowrap">確認</h3>
+            <p id="msgBody" class="text-sm font-medium text-sc-navy/90 leading-relaxed whitespace-pre-line"></p>
+            <div id="msgButtons" class="flex gap-2.5 pt-2"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-sc-navy border border-sc-light/30 text-sc-white text-xs font-extrabold px-5 py-3 rounded-full shadow-2xl pointer-events-none whitespace-nowrap"></div>
+
+    <!-- 設定（Google のクライアント ID など公開してよい値）と Google ドライブ同期 -->
+    <script src="./config.js"></script>
+    <script src="./sync.js"></script>
+
+    <!-- Main Application Script -->
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'strength_club_stocla_v3';
+            const SCHEMA_VERSION = 2; // 2: updatedAt・nextWorkoutUpdatedAt・deletedIds を追加（同期のため）
+            const EPOCH = '1970-01-01T00:00:00.000Z'; // 一度も変えていない初期値の時刻（同期ではどの変更にも負ける）
+            const BAR_WEIGHT = 20;
+            const AVAILABLE_PLATES = [20, 15, 10, 5, 2.5, 1.25, 0.5];
+
+            const DEFAULT_DATA = {
+                schemaVersion: SCHEMA_VERSION,
+                updatedAt: EPOCH,
+                nextWorkout: 'A',
+                nextWorkoutUpdatedAt: EPOCH,
+                exercises: {
+                    squat:    { id: 'squat',    short: 'SQ',  name: 'スクワット (ローバー)', sub: '下半身・体幹',   weight: 60, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
+                    bench:    { id: 'bench',    short: 'BP',  name: 'ベンチプレス',         sub: '上半身プレス',   weight: 50, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
+                    deadlift: { id: 'deadlift', short: 'DL',  name: 'デッドリフト',         sub: '背面・股関節',   weight: 80, increment: 2.5, sets: 1, reps: 5, failCount: 0, updatedAt: EPOCH },
+                    ohp:      { id: 'ohp',      short: 'OHP', name: 'オーバーヘッドプレス', sub: '肩・体幹プレス', weight: 30, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
+                    clean:    { id: 'clean',    short: 'PC',  name: 'パワークリーン',       sub: '爆発力・連動性', weight: 40, increment: 2.5, sets: 5, reps: 3, failCount: 0, updatedAt: EPOCH }
+                },
+                history: [],
+                deletedIds: {}
+            };
+            let sync = null;
+
+            let appData = null;
+            let currentSession = [];
+            let timerInterval = null;
+            let timerTotal = 180;
+            let timerRemaining = 180;
+            let timerRunning = false;
+            let kpTargetExIdx = null;
+            let kpBuffer = '';
+            let toastTimer = null;
+
+            /* ---------- Safe Storage ---------- */
+            function cloneDefault() {
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
+
+            // 端末の古いデータ（schemaVersion なし）も、ドライブから来たデータも、同じ形にそろえる。
+            // 古いデータは時刻が分からないので、読み込んだ時刻を変更時刻とみなす（初期値には負けない）。
+            function normalizeData(parsed) {
+                const base = cloneDefault();
+                if (!parsed || typeof parsed !== 'object') return base;
+                const legacyStamp = parsed.schemaVersion ? EPOCH : new Date().toISOString();
+                const mergedExercises = Object.assign({}, base.exercises);
+                if (parsed.exercises && typeof parsed.exercises === 'object') {
+                    Object.keys(base.exercises).forEach(function (k) {
+                        if (parsed.exercises[k]) {
+                            mergedExercises[k] = Object.assign({}, base.exercises[k], parsed.exercises[k]);
+                            mergedExercises[k].updatedAt = parsed.exercises[k].updatedAt || legacyStamp;
+                        }
+                    });
+                }
+                const validNext = parsed.nextWorkout === 'A' || parsed.nextWorkout === 'B';
+                const deletedIds = {};
+                if (parsed.deletedIds && typeof parsed.deletedIds === 'object' && !Array.isArray(parsed.deletedIds)) {
+                    Object.keys(parsed.deletedIds).forEach(function (k) { deletedIds[k] = String(parsed.deletedIds[k]); });
+                }
+                return {
+                    schemaVersion: SCHEMA_VERSION,
+                    updatedAt: parsed.updatedAt || legacyStamp,
+                    nextWorkout: validNext ? parsed.nextWorkout : 'A',
+                    nextWorkoutUpdatedAt: parsed.nextWorkoutUpdatedAt || (validNext ? legacyStamp : EPOCH),
+                    exercises: mergedExercises,
+                    history: Array.isArray(parsed.history)
+                        ? parsed.history.filter(function (h) { return h && typeof h === 'object' && h.id !== undefined && Array.isArray(h.exercises); })
+                        : [],
+                    deletedIds: deletedIds
+                };
+            }
+
+            function loadData() {
+                try {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return cloneDefault();
+                    return normalizeData(JSON.parse(raw));
+                } catch (e) {
+                    return cloneDefault();
+                }
+            }
+
+            // 端末に書くだけ（同期から受け取ったデータの保存にも使う）
+            function persistLocal() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                } catch (e) {
+                    // Ignore storage quota or private mode errors
+                }
+            }
+
+            // 利用者が記録を変えたとき。変更時刻をつけて保存し、同期に知らせる（数秒まとめて送る）
+            function saveData() {
+                appData.updatedAt = new Date().toISOString();
+                persistLocal();
+                if (sync) sync.notifyChange();
+            }
+
+            function touchExercise(id) {
+                if (appData.exercises[id]) appData.exercises[id].updatedAt = new Date().toISOString();
+            }
+
+            function touchNextWorkout() {
+                appData.nextWorkoutUpdatedAt = new Date().toISOString();
+            }
+
+            /* ---------- Helpers ---------- */
+            function getTodayStr() {
+                const d = new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+
+            function roundToNearest(val, step) {
+                return Math.round(val / step) * step;
+            }
+
+            function getWorkoutIds(type) {
+                return type === 'A' ? ['squat', 'bench', 'deadlift'] : ['squat', 'ohp', 'clean'];
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                if (!t) return;
+                t.textContent = msg;
+                t.classList.remove('hidden');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    t.classList.add('hidden');
+                }, 2400);
+            }
+
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            }
+
+            function showMessageModal(title, body, buttons, opts) {
+                document.getElementById('msgTitle').textContent = title;
+                document.getElementById('msgBody').textContent = body;
+                const container = document.getElementById('msgButtons');
+                container.innerHTML = '';
+                // ボタンが多いとき・文が長いときは縦に並べる
+                container.className = 'flex gap-2.5 pt-2' + (opts && opts.vertical ? ' flex-col' : '');
+                buttons.forEach(function (b) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = b.label;
+                    btn.className = 'tap-active flex-1 py-3.5 rounded-xl text-sm font-black whitespace-nowrap ' + (
+                        b.danger ? 'bg-red-600 hover:bg-red-700 text-white' :
+                        b.primary ? 'bg-sc-blue hover:bg-[#35639a] text-sc-white' :
+                        'bg-sc-light hover:bg-sc-navy/15 text-sc-navy'
+                    );
+                    btn.addEventListener('click', function () {
+                        closeModal('messageModal');
+                        if (typeof b.onClick === 'function') b.onClick();
+                    });
+                    container.appendChild(btn);
+                });
+                openModal('messageModal');
+                if (opts && opts.focus && container.firstChild) container.firstChild.focus();
+            }
+
+            /* ---------- Google ドライブ同期 ---------- */
+            function formatSyncTime(iso) {
+                const d = new Date(iso);
+                if (isNaN(d.getTime())) return '';
+                const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+                const now = new Date();
+                const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+                return sameDay ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+            }
+
+            function syncStatusText(st) {
+                switch (st.status) {
+                    case 'off': return '記録はこの端末に保存されています';
+                    case 'syncing': return 'Google ドライブと同期中…';
+                    case 'synced': return 'Google ドライブに同期済み ' + formatSyncTime(st.lastSyncedAt);
+                    case 'dirty': return '未同期の変更あり';
+                    case 'offline': return 'オフライン（あとで同期）';
+                    case 'reauth': return 'もう一度ログインしてください';
+                    case 'error': return '同期できませんでした（あとで再試行）';
+                    case 'needtap':
+                        if (st.dirty) return '未同期の変更あり（タップで同期）';
+                        return st.lastSyncedAt ? '前回の同期 ' + formatSyncTime(st.lastSyncedAt) + '（タップで同期）' : '同期するにはタップ';
+                    default: return '';
+                }
+            }
+
+            function renderSyncUI(st) {
+                const cover = document.getElementById('coverSync');
+                const head = document.getElementById('headerSync');
+                if (!st.available) {
+                    cover.classList.add('hidden');
+                    head.classList.add('hidden');
+                    return;
+                }
+                const text = syncStatusText(st);
+                cover.classList.remove('hidden');
+                head.classList.toggle('hidden', !st.signedIn);
+                document.getElementById('coverSyncStatus').textContent = text;
+                document.getElementById('headerSyncStatus').textContent = text;
+                document.getElementById('btnSyncLogin').classList.toggle('hidden', st.signedIn);
+                document.getElementById('btnSyncTap').classList.toggle('hidden', !(st.signedIn && st.status === 'needtap'));
+                document.getElementById('btnSyncRelogin').classList.toggle('hidden', !(st.signedIn && st.status === 'reauth'));
+                document.getElementById('btnSyncLogout').classList.toggle('hidden', !st.signedIn);
+                const dot = {
+                    synced: 'bg-emerald-400', syncing: 'bg-sc-light animate-pulse', dirty: 'bg-amber-400', needtap: 'bg-amber-400',
+                    offline: 'bg-sc-light/50', reauth: 'bg-red-400', error: 'bg-red-400'
+                }[st.status] || 'bg-sc-light/50';
+                document.getElementById('headerSyncDot').className = 'w-2 h-2 rounded-full shrink-0 ' + dot;
+                document.getElementById('btnHeaderSync').setAttribute('aria-label', 'Google ドライブ同期: ' + text);
+            }
+
+            // ドライブと統合した結果を画面に反映する（進行中のワークアウトは消さない）
+            function applySyncedData(merged) {
+                appData = normalizeData(merged);
+                persistLocal();
+                const inProgress = currentSession.some(function (ex) { return ex.sets.some(function (s) { return s.completed; }); });
+                if (!inProgress) {
+                    initSession();
+                    renderWorkoutTab();
+                }
+                updateCoverAndHeader();
+                if (!document.getElementById('tabHistory').classList.contains('hidden')) renderHistoryTab();
+            }
+
+            function openSyncLogin() {
+                sync.prepareLogin().catch(function () {});
+                showMessageModal(
+                    'Google ドライブに同期',
+                    '記録を、あなたの Google ドライブのアプリ専用の隠しフォルダに保存します。機種変更や別の端末でも、同じアカウントでログインすれば記録が戻ります。\n\n' +
+                    '運営者には記録は届きません。あなたの Google ドライブにだけ保存されます。\n\n' +
+                    'ドライブにすでにこのアプリの記録がある場合は、この端末の記録と統合します（どちらの記録も消えません）。',
+                    [
+                        { label: 'Google でログイン', primary: true, onClick: function () { sync.login(); } },
+                        { label: 'キャンセル' }
+                    ],
+                    { vertical: true, focus: true }
+                );
+            }
+
+            function openSyncLogout() {
+                const st = sync.getState();
+                showMessageModal(
+                    'ログアウト',
+                    'この端末の記録をどうしますか？\nGoogle ドライブの記録はそのまま残ります。' +
+                    (st.dirty ? '\n\n※まだドライブに送っていない変更があります。端末から消すと、その変更はなくなります。' : ''),
+                    [
+                        { label: '端末に残してログアウト', primary: true, onClick: function () { sync.logout(); showToast('ログアウトしました（記録は端末に残っています）'); } },
+                        {
+                            label: '端末から消してログアウト',
+                            danger: true,
+                            onClick: function () {
+                                sync.logout();
+                                try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                                appData = cloneDefault();
+                                initSession();
+                                updateCoverAndHeader();
+                                renderWorkoutTab();
+                                if (!document.getElementById('tabHistory').classList.contains('hidden')) renderHistoryTab();
+                                showToast('ログアウトして、端末の記録を消しました');
+                            }
+                        },
+                        { label: 'キャンセル' }
+                    ],
+                    { vertical: true, focus: true }
+                );
+            }
+
+            function onFirstSync(info) {
+                if (info.remoteFound) {
+                    showMessageModal(
+                        'ドライブの記録と統合しました',
+                        'Google ドライブにあった記録と、この端末の記録をまとめました。\n履歴は合計 ' + info.mergedCount + ' 件です。',
+                        [{ label: 'OK', primary: true }],
+                        { focus: true }
+                    );
+                } else {
+                    showToast('Google ドライブに保存しました');
+                }
+            }
+
+            function initSync() {
+                const cfg = window.STOCLA_CONFIG || {};
+                if (!window.StoclaSync || !cfg.GOOGLE_CLIENT_ID) return; // クライアント ID がなければ端末内だけで動く
+                sync = window.StoclaSync.createSync({
+                    clientId: cfg.GOOGLE_CLIENT_ID,
+                    getData: function () { return appData; },
+                    applyData: applySyncedData,
+                    normalize: normalizeData,
+                    onChange: renderSyncUI,
+                    onNotice: showToast,
+                    onFirstSync: onFirstSync
+                });
+                document.getElementById('btnSyncLogin').addEventListener('click', openSyncLogin);
+                document.getElementById('btnSyncTap').addEventListener('click', function () { sync.tapSync(); });
+                document.getElementById('btnSyncRelogin').addEventListener('click', function () { sync.login(); });
+                document.getElementById('btnSyncLogout').addEventListener('click', openSyncLogout);
+                document.getElementById('btnHeaderSync').addEventListener('click', function () { sync.tapSync(); });
+                sync.start();
+            }
+
+            /* ---------- Session ---------- */
+            function initSession() {
+                const ids = getWorkoutIds(appData.nextWorkout);
+                currentSession = ids.map(function (id) {
+                    const ex = appData.exercises[id];
+                    const sets = [];
+                    for (let i = 0; i < ex.sets; i++) {
+                        sets.push({ repsDone: null, completed: false });
+                    }
+                    return {
+                        id: ex.id,
+                        name: ex.name,
+                        sub: ex.sub,
+                        weight: Number(ex.weight) || 0,
+                        increment: Number(ex.increment) || 2.5,
+                        targetReps: Number(ex.reps) || 5,
+                        failCount: Number(ex.failCount) || 0,
+                        sets: sets
+                    };
+                });
+            }
+
+            function updateCoverAndHeader() {
+                const ids = getWorkoutIds(appData.nextWorkout);
+                const shorts = ids.map(function (id) { return appData.exercises[id].short; }).join(' / ');
+                document.getElementById('coverNextWorkout').textContent = 'Workout ' + appData.nextWorkout;
+                document.getElementById('coverExercisesPreview').textContent = shorts;
+                document.getElementById('currentWorkoutBadge').textContent = 'Workout ' + appData.nextWorkout;
+                document.getElementById('workoutTitle').textContent = 'Workout ' + appData.nextWorkout;
+            }
+
+            /* ---------- Render Active Workout ---------- */
+            function renderWorkoutTab() {
+                const container = document.getElementById('exerciseList');
+                container.innerHTML = '';
+
+                let doneTotal = 0;
+                let allTotal = 0;
+
+                currentSession.forEach(function (ex, exIdx) {
+                    allTotal += ex.sets.length;
+                    ex.sets.forEach(function (s) { if (s.completed) doneTotal++; });
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border-2 border-sc-light rounded-3xl overflow-hidden shadow-sm';
+
+                    // Card Header
+                    const header = document.createElement('div');
+                    header.className = 'bg-sc-navy text-sc-white px-4 py-3.5 flex items-center justify-between gap-2';
+
+                    const titleWrap = document.createElement('div');
+                    titleWrap.className = 'min-w-0';
+                    const nameRow = document.createElement('div');
+                    nameRow.className = 'flex items-center gap-2 flex-wrap';
+
+                    const h3 = document.createElement('h3');
+                    h3.className = 'text-base font-black tracking-wide whitespace-nowrap';
+                    h3.textContent = ex.name;
+                    nameRow.appendChild(h3);
+
+                    if (ex.failCount > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ' + (ex.failCount >= 3 ? 'bg-red-500 text-white' : 'bg-sc-blue text-sc-white');
+                        badge.textContent = '失敗 ' + ex.failCount + '/3';
+                        nameRow.appendChild(badge);
+                    }
+
+                    const sub = document.createElement('div');
+                    sub.className = 'text-[11px] font-semibold text-sc-light/80 mt-0.5 whitespace-nowrap';
+                    sub.textContent = ex.sub + ' • 目標 ' + ex.sets.length + '×' + ex.targetReps;
+
+                    titleWrap.appendChild(nameRow);
+                    titleWrap.appendChild(sub);
+
+                    const calcBtn = document.createElement('button');
+                    calcBtn.type = 'button';
+                    calcBtn.className = 'tap-active shrink-0 px-3 py-2 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-xs font-extrabold flex items-center gap-1.5 border border-sc-light/20 whitespace-nowrap';
+                    calcBtn.innerHTML = '<svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg><span>計算機</span>';
+                    calcBtn.addEventListener('click', function () {
+                        openPlateModal(exIdx);
+                    });
+
+                    header.appendChild(titleWrap);
+                    header.appendChild(calcBtn);
+                    card.appendChild(header);
+
+                    // Deload Banner (3 failures)
+                    if (ex.failCount >= 3) {
+                        const deloadW = roundToNearest(ex.weight * 0.9, 2.5);
+                        const banner = document.createElement('div');
+                        banner.className = 'mx-4 mt-4 p-3.5 rounded-2xl bg-red-50 border-2 border-red-200 flex items-center justify-between gap-2';
+                        banner.innerHTML = '<div class="text-xs font-bold text-red-900 leading-snug"><span class="block font-black text-red-600">3回連続ストール検知</span>10%デロード（' + deloadW + 'kg）を推奨</div>';
+                        const deloadBtn = document.createElement('button');
+                        deloadBtn.type = 'button';
+                        deloadBtn.className = 'tap-active shrink-0 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black whitespace-nowrap';
+                        deloadBtn.textContent = '10%デロード';
+                        deloadBtn.addEventListener('click', function () {
+                            ex.weight = deloadW;
+                            ex.failCount = 0;
+                            appData.exercises[ex.id].weight = deloadW;
+                            appData.exercises[ex.id].failCount = 0;
+                            touchExercise(ex.id);
+                            saveData();
+                            renderWorkoutTab();
+                            showToast(ex.name + ' を ' + deloadW + 'kg にデロードしました');
+                        });
+                        banner.appendChild(deloadBtn);
+                        card.appendChild(banner);
+                    }
+
+                    // Weight Controls
+                    const weightBox = document.createElement('div');
+                    weightBox.className = 'p-4 bg-sc-white/60 border-b border-sc-light';
+
+                    const ctrlRow = document.createElement('div');
+                    ctrlRow.className = 'flex items-center justify-between gap-3';
+
+                    const minusBtn = document.createElement('button');
+                    minusBtn.type = 'button';
+                    minusBtn.className = 'tap-active w-14 h-14 rounded-2xl bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-2xl font-black flex items-center justify-center transition-colors shadow-sm shrink-0';
+                    minusBtn.textContent = '−';
+                    minusBtn.addEventListener('click', function () {
+                        ex.weight = Math.max(0, Math.round((ex.weight - ex.increment) * 100) / 100);
+                        appData.exercises[ex.id].weight = ex.weight;
+                        touchExercise(ex.id);
+                        saveData();
+                        renderWorkoutTab();
+                    });
+
+                    const weightDisplayBtn = document.createElement('button');
+                    weightDisplayBtn.type = 'button';
+                    weightDisplayBtn.className = 'tap-active flex-1 h-14 rounded-2xl bg-white border-2 border-sc-blue/40 hover:border-sc-blue flex items-baseline justify-center gap-1 shadow-inner pt-2 whitespace-nowrap';
+                    weightDisplayBtn.innerHTML = '<span class="text-4xl font-black tracking-tight text-sc-navy leading-none">' + ex.weight + '</span><span class="text-sm font-extrabold text-sc-navy/60">kg</span>';
+                    weightDisplayBtn.addEventListener('click', function () {
+                        openKeypad(exIdx);
+                    });
+
+                    const plusBtn = document.createElement('button');
+                    plusBtn.type = 'button';
+                    plusBtn.className = 'tap-active w-14 h-14 rounded-2xl bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-2xl font-black flex items-center justify-center transition-colors shadow-sm shrink-0';
+                    plusBtn.textContent = '＋';
+                    plusBtn.addEventListener('click', function () {
+                        ex.weight = Math.max(0, Math.round((ex.weight + ex.increment) * 100) / 100);
+                        appData.exercises[ex.id].weight = ex.weight;
+                        touchExercise(ex.id);
+                        saveData();
+                        renderWorkoutTab();
+                    });
+
+                    ctrlRow.appendChild(minusBtn);
+                    ctrlRow.appendChild(weightDisplayBtn);
+                    ctrlRow.appendChild(plusBtn);
+
+                    const hint = document.createElement('div');
+                    hint.className = 'text-center text-[10px] font-bold text-sc-navy/50 mt-1.5 whitespace-nowrap';
+                    hint.textContent = '数字タップでテンキー入力（刻み幅: ±' + ex.increment + 'kg）';
+
+                    weightBox.appendChild(ctrlRow);
+                    weightBox.appendChild(hint);
+                    card.appendChild(weightBox);
+
+                    // Sets Section (clean non-wrapping layout)
+                    const setsBox = document.createElement('div');
+                    setsBox.className = 'p-4 space-y-3';
+
+                    // Set count adjustment row: "セット数" left, "[ − ] 3 [ ＋ ]" right
+                    const setAdjustRow = document.createElement('div');
+                    setAdjustRow.className = 'flex items-center justify-between bg-sc-white rounded-xl px-3 py-2 border border-sc-light';
+
+                    const setCountLabel = document.createElement('span');
+                    setCountLabel.className = 'text-xs font-extrabold text-sc-navy whitespace-nowrap shrink-0';
+                    setCountLabel.textContent = 'セット数';
+
+                    const setAdjustGroup = document.createElement('div');
+                    setAdjustGroup.className = 'flex items-center gap-2 shrink-0';
+
+                    const decSetBtn = document.createElement('button');
+                    decSetBtn.type = 'button';
+                    decSetBtn.className = 'tap-active w-9 h-8 rounded-lg bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-base font-black flex items-center justify-center transition-colors whitespace-nowrap shrink-0';
+                    decSetBtn.textContent = '−';
+                    decSetBtn.addEventListener('click', function () {
+                        if (ex.sets.length > 1) {
+                            ex.sets.pop();
+                            renderWorkoutTab();
+                        }
+                    });
+
+                    const setCountNum = document.createElement('span');
+                    setCountNum.className = 'text-sm font-black text-sc-navy w-6 text-center tabular-nums whitespace-nowrap shrink-0';
+                    setCountNum.textContent = String(ex.sets.length);
+
+                    const incSetBtn = document.createElement('button');
+                    incSetBtn.type = 'button';
+                    incSetBtn.className = 'tap-active w-9 h-8 rounded-lg bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-base font-black flex items-center justify-center transition-colors whitespace-nowrap shrink-0';
+                    incSetBtn.textContent = '＋';
+                    incSetBtn.addEventListener('click', function () {
+                        if (ex.sets.length < 10) {
+                            ex.sets.push({ repsDone: null, completed: false });
+                            renderWorkoutTab();
+                        }
+                    });
+
+                    setAdjustGroup.appendChild(decSetBtn);
+                    setAdjustGroup.appendChild(setCountNum);
+                    setAdjustGroup.appendChild(incSetBtn);
+                    setAdjustRow.appendChild(setCountLabel);
+                    setAdjustRow.appendChild(setAdjustGroup);
+                    setsBox.appendChild(setAdjustRow);
+
+                    // Short single-line guide text
+                    const setHint = document.createElement('div');
+                    setHint.className = 'text-center text-[11px] font-extrabold text-sc-navy/60 whitespace-nowrap';
+                    setHint.textContent = 'タップで' + ex.targetReps + '回 / 再タップで-1';
+                    setsBox.appendChild(setHint);
+
+                    // Circular Set Buttons
+                    const circlesWrap = document.createElement('div');
+                    circlesWrap.className = 'flex items-center justify-center gap-3 flex-wrap pt-1';
+
+                    ex.sets.forEach(function (s, setIdx) {
+                        const col = document.createElement('div');
+                        col.className = 'flex flex-col items-center gap-1.5';
+
+                        const circleBtn = document.createElement('button');
+                        circleBtn.type = 'button';
+                        const isDone = s.completed;
+                        const val = isDone ? s.repsDone : ex.targetReps;
+                        circleBtn.className = 'tap-active w-16 h-16 rounded-full border-4 flex flex-col items-center justify-center transition-all shadow-sm ' + (
+                            isDone
+                                ? 'bg-sc-blue border-sc-navy text-sc-white shadow-lg scale-105'
+                                : 'bg-sc-white border-sc-light text-sc-navy/60 hover:border-sc-blue'
+                        );
+                        circleBtn.innerHTML = '<span class="text-2xl font-black leading-none">' + val + '</span><span class="text-[9px] font-extrabold uppercase mt-0.5 whitespace-nowrap">' + (isDone ? 'DONE' : 'REPS') + '</span>';
+
+                        circleBtn.addEventListener('click', function () {
+                            if (!s.completed) {
+                                s.completed = true;
+                                s.repsDone = ex.targetReps;
+                                startTimer(ex.weight >= 80 ? 300 : 180);
+                            } else if (s.repsDone > 0) {
+                                s.repsDone -= 1;
+                            } else {
+                                s.completed = false;
+                                s.repsDone = null;
+                            }
+                            renderWorkoutTab();
+                        });
+
+                        const lbl = document.createElement('span');
+                        lbl.className = 'text-[10px] font-extrabold whitespace-nowrap ' + (isDone ? 'text-sc-blue' : 'text-sc-navy/40');
+                        lbl.textContent = 'SET ' + (setIdx + 1);
+
+                        col.appendChild(circleBtn);
+                        col.appendChild(lbl);
+                        circlesWrap.appendChild(col);
+                    });
+
+                    setsBox.appendChild(circlesWrap);
+                    card.appendChild(setsBox);
+                    container.appendChild(card);
+                });
+
+                document.getElementById('completedSetsCount').textContent = String(doneTotal);
+                document.getElementById('totalSetsCount').textContent = String(allTotal);
+            }
+
+            /* ---------- Numeric Keypad ---------- */
+            function openKeypad(exIdx) {
+                kpTargetExIdx = exIdx;
+                const ex = currentSession[exIdx];
+                kpBuffer = String(ex.weight);
+                document.getElementById('keypadTitle').textContent = ex.name + ' (kg)';
+                document.getElementById('keypadValue').textContent = kpBuffer;
+                openModal('keypadModal');
+            }
+
+            function confirmKeypad() {
+                if (kpTargetExIdx === null) return;
+                const val = parseFloat(kpBuffer);
+                if (!isNaN(val) && val >= 0) {
+                    const rounded = Math.round(val * 100) / 100;
+                    const ex = currentSession[kpTargetExIdx];
+                    ex.weight = rounded;
+                    appData.exercises[ex.id].weight = rounded;
+                    touchExercise(ex.id);
+                    saveData();
+                    renderWorkoutTab();
+                }
+                closeModal('keypadModal');
+            }
+
+            /* ---------- Plate & Warm-up Calculator ---------- */
+            function calcPlatesPerSide(total) {
+                let perSide = (total - BAR_WEIGHT) / 2;
+                if (perSide <= 0) return [];
+                const list = [];
+                AVAILABLE_PLATES.forEach(function (p) {
+                    while (perSide >= p - 0.001) {
+                        list.push(p);
+                        perSide -= p;
+                    }
+                });
+                return list;
+            }
+
+            function openPlateModal(exIdx) {
+                const ex = currentSession[exIdx];
+                document.getElementById('plateModalTitle').textContent = ex.name + ' (' + ex.weight + 'kg)';
+                document.getElementById('plateModalSubtitle').textContent = 'バー ' + BAR_WEIGHT + 'kg 基準 / 片側につけるプレート';
+
+                const warmups = [];
+                if (ex.weight <= BAR_WEIGHT) {
+                    warmups.push({ label: '本番セット', weight: ex.weight, reps: ex.targetReps, isWork: true });
+                } else {
+                    warmups.push({ label: 'ウォームアップ 1 (バーのみ)', weight: BAR_WEIGHT, reps: 5, isWork: false });
+                    const w40 = roundToNearest(Math.max(BAR_WEIGHT, ex.weight * 0.4), 2.5);
+                    const w60 = roundToNearest(Math.max(BAR_WEIGHT, ex.weight * 0.6), 2.5);
+                    const w80 = roundToNearest(Math.max(BAR_WEIGHT, ex.weight * 0.8), 2.5);
+                    if (w40 > BAR_WEIGHT && w40 < ex.weight) warmups.push({ label: 'ウォームアップ 2 (40%)', weight: w40, reps: 5, isWork: false });
+                    if (w60 > w40 && w60 < ex.weight) warmups.push({ label: 'ウォームアップ 3 (60%)', weight: w60, reps: 3, isWork: false });
+                    if (w80 > w60 && w80 < ex.weight) warmups.push({ label: 'ウォームアップ 4 (80%)', weight: w80, reps: 2, isWork: false });
+                    warmups.push({ label: '本番メインセット', weight: ex.weight, reps: ex.targetReps, isWork: true });
+                }
+
+                const content = document.getElementById('plateModalContent');
+                content.innerHTML = warmups.map(function (w) {
+                    const plates = calcPlatesPerSide(w.weight);
+                    const plateHtml = plates.length === 0
+                        ? '<span class="text-xs font-bold text-sc-navy/50 whitespace-nowrap">バーのみ</span>'
+                        : plates.map(function (p) {
+                            const cls = 'plate-chip-' + String(p).replace('.', '_');
+                            return '<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-xs font-black border-2 whitespace-nowrap ' + cls + '">' + p + '</span>';
+                        }).join('');
+                    return (
+                        '<div class="p-3.5 rounded-2xl border-2 ' + (w.isWork ? 'bg-sc-light border-sc-blue' : 'bg-white border-sc-light') + '">' +
+                        '<div class="flex items-center justify-between gap-2 mb-2">' +
+                        '<span class="text-xs font-extrabold whitespace-nowrap ' + (w.isWork ? 'text-sc-blue' : 'text-sc-navy/60') + '">' + w.label + '</span>' +
+                        '<span class="text-base font-black text-sc-navy whitespace-nowrap">' + w.weight + ' kg × ' + w.reps + '回</span>' +
+                        '</div>' +
+                        '<div class="flex items-center gap-1.5 flex-wrap">' +
+                        '<span class="text-[11px] font-bold text-sc-navy/60 mr-1 whitespace-nowrap">片側:</span>' + plateHtml +
+                        '</div></div>'
+                    );
+                }).join('');
+
+                openModal('plateModal');
+            }
+
+            /* ---------- Finish Workout & Linear Progression ---------- */
+            function finishWorkout() {
+                const anyDone = currentSession.some(function (ex) {
+                    return ex.sets.some(function (s) { return s.completed; });
+                });
+                if (!anyDone) {
+                    showMessageModal('記録の確認', '完了したセットがありません。\nセットの丸ボタンをタップして記録してから保存してください。', [{ label: 'OK', primary: true }]);
+                    return;
+                }
+
+                const summary = [];
+                const savedExercises = currentSession.map(function (ex) {
+                    const master = appData.exercises[ex.id];
+                    touchExercise(ex.id);
+                    const passed = ex.sets.every(function (s) { return s.completed && s.repsDone >= ex.targetReps; });
+
+                    if (passed) {
+                        const nextW = Math.round((ex.weight + master.increment) * 100) / 100;
+                        master.weight = nextW;
+                        master.failCount = 0;
+                        summary.push('✅ ' + ex.name + ': 達成 → 次回 ' + nextW + 'kg (+' + master.increment + 'kg)');
+                    } else {
+                        master.failCount = (master.failCount || 0) + 1;
+                        summary.push('⚠️ ' + ex.name + ': 未達 (' + master.failCount + '/3) → 次回 ' + (master.failCount >= 3 ? 'デロード推奨' : '同重量'));
+                    }
+
+                    return {
+                        id: ex.id,
+                        name: ex.name,
+                        weight: ex.weight,
+                        passed: passed,
+                        sets: ex.sets.map(function (s) { return { repsDone: s.repsDone === null ? 0 : s.repsDone, completed: s.completed }; })
+                    };
+                });
+
+                const dateVal = document.getElementById('sessionDateInput').value || getTodayStr();
+                const noteVal = document.getElementById('sessionNote').value.trim();
+
+                appData.history.push({
+                    id: Date.now(),
+                    date: new Date(dateVal + 'T12:00:00').toISOString(),
+                    workoutType: appData.nextWorkout,
+                    note: noteVal,
+                    exercises: savedExercises
+                });
+                appData.history.sort(function (a, b) {
+                    return new Date(b.date) - new Date(a.date);
+                });
+
+                appData.nextWorkout = appData.nextWorkout === 'A' ? 'B' : 'A';
+                touchNextWorkout();
+                saveData();
+
+                document.getElementById('sessionNote').value = '';
+                document.getElementById('sessionDateInput').value = getTodayStr();
+                resetTimer();
+                initSession();
+                updateCoverAndHeader();
+                renderWorkoutTab();
+
+                showMessageModal(
+                    'ワークアウト完了！',
+                    summary.join('\n') + '\n\n次回は Workout ' + appData.nextWorkout + ' です。',
+                    [{ label: '閉じる', primary: true }]
+                );
+            }
+
+            /* ---------- History & SVG Line Chart ---------- */
+            function renderHistoryTab() {
+                renderGraph();
+                const list = document.getElementById('historyList');
+                list.innerHTML = '';
+
+                if (appData.history.length === 0) {
+                    list.innerHTML = '<div class="bg-white border-2 border-sc-light rounded-2xl p-8 text-center text-sm font-bold text-sc-navy/50">まだ記録がありません。<br>ワークアウトを完了するか、「＋ 過去の記録を追加」から登録できます。</div>';
+                    return;
+                }
+
+                appData.history.forEach(function (item) {
+                    const d = new Date(item.date);
+                    const dateStr = d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border-2 border-sc-light rounded-2xl p-4 space-y-2.5 shadow-sm';
+
+                    const top = document.createElement('div');
+                    top.className = 'flex items-center justify-between border-b border-sc-light pb-2 gap-2';
+                    top.innerHTML = '<div class="flex items-center gap-2 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-sc-navy text-sc-white">Workout ' + item.workoutType + '</span><span class="text-xs font-bold text-sc-navy/60">' + dateStr + '</span></div>';
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'tap-active text-[11px] font-bold text-red-600 hover:text-red-800 px-2.5 py-1 rounded-lg bg-red-50 border border-red-100 whitespace-nowrap shrink-0';
+                    delBtn.textContent = '削除';
+                    delBtn.addEventListener('click', function () {
+                        showMessageModal('記録の削除', dateStr + ' の記録を削除しますか？', [
+                            { label: 'キャンセル' },
+                            {
+                                label: '削除する',
+                                danger: true,
+                                onClick: function () {
+                                    appData.history = appData.history.filter(function (h) { return h.id !== item.id; });
+                                    // 削除は印（tombstone）を残して、ほかの端末にも伝える
+                                    appData.deletedIds[String(item.id)] = new Date().toISOString();
+                                    saveData();
+                                    renderHistoryTab();
+                                    showToast('記録を削除しました');
+                                }
+                            }
+                        ]);
+                    });
+                    top.appendChild(delBtn);
+                    card.appendChild(top);
+
+                    const exWrap = document.createElement('div');
+                    exWrap.className = 'space-y-1.5';
+                    exWrap.innerHTML = item.exercises.map(function (ex) {
+                        const setsCount = Array.isArray(ex.sets) ? ex.sets.length : 0;
+                        return (
+                            '<div class="flex items-center justify-between gap-2 text-sm">' +
+                            '<span class="font-bold text-sc-navy truncate">' + ex.name + '</span>' +
+                            '<div class="flex items-center gap-2 shrink-0 whitespace-nowrap">' +
+                            '<span class="font-black text-sc-navy">' + ex.weight + 'kg' + (setsCount ? ' (' + setsCount + 'S)' : '') + '</span>' +
+                            '<span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + (ex.passed ? 'bg-sc-blue text-sc-white' : 'bg-sc-light text-sc-navy') + '">' + (ex.passed ? '達成' : '未達') + '</span>' +
+                            '</div></div>'
+                        );
+                    }).join('');
+                    card.appendChild(exWrap);
+
+                    if (item.note) {
+                        const noteDiv = document.createElement('div');
+                        noteDiv.className = 'text-xs font-medium text-sc-navy/80 bg-sc-white rounded-xl px-3 py-2 border border-sc-light';
+                        noteDiv.textContent = item.note;
+                        card.appendChild(noteDiv);
+                    }
+
+                    list.appendChild(card);
+                });
+            }
+
+            function renderGraph() {
+                const exId = document.getElementById('graphExerciseSelect').value;
+                const container = document.getElementById('graphContainer');
+                const stats = document.getElementById('graphStats');
+
+                const points = [];
+                for (let i = appData.history.length - 1; i >= 0; i--) {
+                    const h = appData.history[i];
+                    const found = h.exercises.find(function (e) { return e.id === exId; });
+                    if (found) {
+                        const d = new Date(h.date);
+                        points.push({ label: (d.getMonth() + 1) + '/' + d.getDate(), value: Number(found.weight) });
+                    }
+                }
+
+                if (points.length === 0) {
+                    container.innerHTML = '<span class="text-xs font-bold text-sc-navy/50 whitespace-nowrap">この種目の記録データがまだありません</span>';
+                    stats.innerHTML = '';
+                    return;
+                }
+
+                const width = 320;
+                const height = 150;
+                const padX = 28;
+                const padY = 22;
+                const vals = points.map(function (p) { return p.value; });
+                const minV = Math.min.apply(null, vals);
+                const maxV = Math.max.apply(null, vals);
+                const range = maxV - minV || 10;
+
+                const coords = points.map(function (p, i) {
+                    const x = points.length === 1 ? width / 2 : padX + (i / (points.length - 1)) * (width - padX * 2);
+                    const y = height - padY - ((p.value - minV) / range) * (height - padY * 2);
+                    return { x: x, y: y, label: p.label, value: p.value };
+                });
+
+                const poly = coords.map(function (c) { return c.x + ',' + c.y; }).join(' ');
+                const dots = coords.map(function (c) {
+                    return (
+                        '<circle cx="' + c.x + '" cy="' + c.y + '" r="4.5" fill="#3F72AF" stroke="#112D4E" stroke-width="2"/>' +
+                        '<text x="' + c.x + '" y="' + (c.y - 9) + '" text-anchor="middle" fill="#112D4E" font-size="9" font-weight="800">' + c.value + '</text>' +
+                        '<text x="' + c.x + '" y="' + (height - 4) + '" text-anchor="middle" fill="#112D4E" font-size="8" opacity="0.6">' + c.label + '</text>'
+                    );
+                }).join('');
+
+                container.innerHTML =
+                    '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full h-full">' +
+                    '<line x1="' + padX + '" y1="' + padY + '" x2="' + (width - padX) + '" y2="' + padY + '" stroke="#DBE2EF" stroke-dasharray="3"/>' +
+                    '<line x1="' + padX + '" y1="' + (height - padY) + '" x2="' + (width - padX) + '" y2="' + (height - padY) + '" stroke="#DBE2EF" stroke-dasharray="3"/>' +
+                    '<polyline fill="none" stroke="#3F72AF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + poly + '" />' +
+                    dots +
+                    '</svg>';
+
+                const diff = (points[points.length - 1].value - points[0].value).toFixed(1);
+                stats.innerHTML =
+                    '<span>初回: ' + points[0].value + 'kg</span>' +
+                    '<span>最高: ' + maxV + 'kg</span>' +
+                    '<span class="text-sc-blue font-black">推移: ' + (Number(diff) >= 0 ? '+' : '') + diff + 'kg</span>';
+            }
+
+            /* ---------- Add Past History Modal ---------- */
+            function renderPastExercisesForm() {
+                const type = document.getElementById('pastWorkoutType').value;
+                const ids = getWorkoutIds(type);
+                const container = document.getElementById('pastExercisesForm');
+                container.innerHTML = ids.map(function (id) {
+                    const ex = appData.exercises[id];
+                    return (
+                        '<div class="p-3 rounded-xl bg-sc-white border border-sc-light space-y-2">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-xs font-black text-sc-navy whitespace-nowrap">' + ex.name + '</span>' +
+                        '<select id="pastP_' + id + '" class="bg-white border-2 border-sc-light rounded-lg px-2 py-1 text-xs font-bold text-sc-navy">' +
+                        '<option value="true">達成</option><option value="false">未達</option></select>' +
+                        '</div>' +
+                        '<div class="grid grid-cols-3 gap-2">' +
+                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">重量(kg)</label><input type="number" step="0.5" id="pastW_' + id + '" value="' + ex.weight + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">セット数</label><input type="number" min="1" max="10" id="pastS_' + id + '" value="' + ex.sets + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">回数</label><input type="number" min="1" max="30" id="pastR_' + id + '" value="' + ex.reps + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '</div></div>'
+                    );
+                }).join('');
+            }
+
+            function savePastHistory() {
+                const dateStr = document.getElementById('pastDate').value || getTodayStr();
+                const type = document.getElementById('pastWorkoutType').value;
+                const note = document.getElementById('pastNote').value.trim();
+                const ids = getWorkoutIds(type);
+
+                const exercises = ids.map(function (id) {
+                    const ex = appData.exercises[id];
+                    const wEl = document.getElementById('pastW_' + id);
+                    const sEl = document.getElementById('pastS_' + id);
+                    const rEl = document.getElementById('pastR_' + id);
+                    const pEl = document.getElementById('pastP_' + id);
+                    const w = wEl ? (parseFloat(wEl.value) || ex.weight) : ex.weight;
+                    const setCount = sEl ? Math.max(1, Math.min(10, parseInt(sEl.value, 10) || ex.sets)) : ex.sets;
+                    const repsVal = rEl ? Math.max(1, Math.min(30, parseInt(rEl.value, 10) || ex.reps)) : ex.reps;
+                    const passed = pEl ? pEl.value === 'true' : true;
+                    const sets = [];
+                    for (let i = 0; i < setCount; i++) {
+                        sets.push({ repsDone: passed ? repsVal : 0, completed: true });
+                    }
+                    return { id: ex.id, name: ex.name, weight: w, passed: passed, sets: sets };
+                });
+
+                appData.history.push({
+                    id: Date.now(),
+                    date: new Date(dateStr + 'T12:00:00').toISOString(),
+                    workoutType: type,
+                    note: note,
+                    exercises: exercises
+                });
+                appData.history.sort(function (a, b) {
+                    return new Date(b.date) - new Date(a.date);
+                });
+                saveData();
+                closeModal('addHistoryModal');
+                renderHistoryTab();
+                showToast('過去の記録を追加しました');
+            }
+
+            /* ---------- Rest Timer ---------- */
+            function updateTimerUI() {
+                const m = Math.floor(Math.max(0, timerRemaining) / 60);
+                const s = Math.max(0, timerRemaining) % 60;
+                document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+                const dot = document.getElementById('timerDot');
+                const prog = document.getElementById('timerProgress');
+                const toggleBtn = document.getElementById('btnTimerToggle');
+
+                if (timerRunning) {
+                    dot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse shrink-0 shadow-[0_0_8px_rgba(52,211,153,0.9)]';
+                    prog.className = 'h-full bg-emerald-400 transition-all duration-1000 ease-linear';
+                    toggleBtn.textContent = '停止';
+                } else {
+                    dot.className = 'w-3.5 h-3.5 rounded-full bg-sc-light/40 shrink-0';
+                    prog.className = 'h-full bg-sc-blue transition-all duration-1000 ease-linear';
+                    toggleBtn.textContent = '開始';
+                }
+
+                const pct = timerTotal > 0 ? Math.max(0, Math.min(100, (timerRemaining / timerTotal) * 100)) : 0;
+                prog.style.width = pct + '%';
+            }
+
+            function triggerTimerAlert() {
+                if (navigator && typeof navigator.vibrate === 'function') {
+                    try { navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {}
+                }
+                document.body.classList.add('flash-alert');
+                setTimeout(function () {
+                    document.body.classList.remove('flash-alert');
+                }, 2200);
+                showToast('インターバル終了！次のセットへ');
+
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    [0, 0.25, 0.5].forEach(function (delay) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.frequency.value = 880;
+                        gain.gain.value = 0.09;
+                        osc.start(ctx.currentTime + delay);
+                        osc.stop(ctx.currentTime + delay + 0.14);
+                    });
+                } catch (e) {}
+            }
+
+            function startTimer(sec) {
+                if (timerInterval) clearInterval(timerInterval);
+                timerTotal = sec;
+                timerRemaining = sec;
+                timerRunning = true;
+                updateTimerUI();
+                timerInterval = setInterval(function () {
+                    timerRemaining -= 1;
+                    updateTimerUI();
+                    if (timerRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        timerRunning = false;
+                        updateTimerUI();
+                        triggerTimerAlert();
+                    }
+                }, 1000);
+            }
+
+            function toggleTimer() {
+                if (timerRunning) {
+                    if (timerInterval) clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerRunning = false;
+                    updateTimerUI();
+                } else {
+                    startTimer(timerRemaining > 0 ? timerRemaining : 180);
+                }
+            }
+
+            function resetTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+                timerTotal = 180;
+                timerRemaining = 180;
+                updateTimerUI();
+            }
+
+            /* ---------- Tabs ---------- */
+            function switchTab(tabName) {
+                const isWorkout = tabName === 'workout';
+                document.getElementById('tabWorkout').classList.toggle('hidden', !isWorkout);
+                document.getElementById('tabHistory').classList.toggle('hidden', isWorkout);
+                document.getElementById('timerBar').classList.toggle('hidden', !isWorkout);
+
+                document.getElementById('navWorkout').className = isWorkout
+                    ? 'tap-active flex flex-col items-center justify-center gap-1 text-sc-blue font-black whitespace-nowrap'
+                    : 'tap-active flex flex-col items-center justify-center gap-1 text-sc-navy/50 font-bold whitespace-nowrap';
+                document.getElementById('navHistory').className = !isWorkout
+                    ? 'tap-active flex flex-col items-center justify-center gap-1 text-sc-blue font-black whitespace-nowrap'
+                    : 'tap-active flex flex-col items-center justify-center gap-1 text-sc-navy/50 font-bold whitespace-nowrap';
+
+                if (!isWorkout) renderHistoryTab();
+            }
+
+            /* ---------- DOMContentLoaded Initialization ---------- */
+            document.addEventListener('DOMContentLoaded', function () {
+                appData = loadData();
+                persistLocal(); // 古い形のデータは新しい形にして書き戻す
+                initSession();
+                document.getElementById('sessionDateInput').value = getTodayStr();
+                updateCoverAndHeader();
+                renderWorkoutTab();
+                updateTimerUI();
+                initSync();
+
+                // Cover & Header
+                document.getElementById('btnStartApp').addEventListener('click', function () {
+                    document.getElementById('coverScreen').classList.add('hidden');
+                    if (sync) sync.userGesture(); // ログイン済みでトークンが切れていれば、このタップの中で取り直す
+                });
+                document.getElementById('btnShowCover').addEventListener('click', function () {
+                    updateCoverAndHeader();
+                    document.getElementById('coverScreen').classList.remove('hidden');
+                });
+                document.getElementById('btnToggleWorkoutHeader').addEventListener('click', function () {
+                    appData.nextWorkout = appData.nextWorkout === 'A' ? 'B' : 'A';
+                    touchNextWorkout();
+                    saveData();
+                    initSession();
+                    updateCoverAndHeader();
+                    renderWorkoutTab();
+                    showToast('Workout ' + appData.nextWorkout + ' に切り替えました');
+                });
+
+                // Workout & History Actions
+                document.getElementById('btnFinishWorkout').addEventListener('click', finishWorkout);
+                document.getElementById('graphExerciseSelect').addEventListener('change', renderGraph);
+                document.getElementById('btnOpenAddHistory').addEventListener('click', function () {
+                    document.getElementById('pastDate').value = getTodayStr();
+                    document.getElementById('pastNote').value = '';
+                    renderPastExercisesForm();
+                    openModal('addHistoryModal');
+                });
+                document.getElementById('pastWorkoutType').addEventListener('change', renderPastExercisesForm);
+                document.getElementById('btnSavePastHistory').addEventListener('click', savePastHistory);
+
+                // Bottom Tabs
+                document.getElementById('navWorkout').addEventListener('click', function () { switchTab('workout'); });
+                document.getElementById('navHistory').addEventListener('click', function () { switchTab('history'); });
+
+                // Timer Controls
+                document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+                document.getElementById('btnTimerReset').addEventListener('click', resetTimer);
+                document.querySelectorAll('.timer-preset-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const sec = parseInt(btn.getAttribute('data-timer-preset'), 10);
+                        if (!isNaN(sec)) startTimer(sec);
+                    });
+                });
+
+                // Keypad Controls
+                document.querySelectorAll('.kp-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const ch = btn.getAttribute('data-kp');
+                        if (ch === '.' && kpBuffer.indexOf('.') !== -1) return;
+                        kpBuffer = (kpBuffer === '0' && ch !== '.') ? ch : (kpBuffer + ch);
+                        document.getElementById('keypadValue').textContent = kpBuffer;
+                    });
+                });
+                document.getElementById('btnKpBackspace').addEventListener('click', function () {
+                    kpBuffer = kpBuffer.length > 1 ? kpBuffer.slice(0, -1) : '0';
+                    document.getElementById('keypadValue').textContent = kpBuffer;
+                });
+                document.getElementById('btnKpClear').addEventListener('click', function () {
+                    kpBuffer = '0';
+                    document.getElementById('keypadValue').textContent = kpBuffer;
+                });
+                document.getElementById('btnKpConfirm').addEventListener('click', confirmKeypad);
+
+                // Modal Close Buttons & Backdrop Clicks
+                document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        closeModal(btn.getAttribute('data-close-modal'));
+                    });
+                });
+                document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+                    backdrop.addEventListener('click', function (e) {
+                        if (e.target === backdrop) {
+                            backdrop.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
+</body>
+</html>
