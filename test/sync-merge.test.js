@@ -95,10 +95,29 @@ test('採った組み合わせにない次回（消した C など）は最初�
 });
 
 test('種目マスタに増えた chinup も統合で落ちない', () => {
-  const chin = { id: 'chinup', short: 'CH', weight: 5, bodyweight: true, sets: 3, reps: 10, updatedAt: '2026-12-25T00:00:00.000Z' };
+  const chin = { id: 'chinup', short: 'CU', weight: 5, bodyweight: true, sets: 3, reps: 10, updatedAt: '2026-12-25T00:00:00.000Z' };
   const l = data({ exercises: Object.assign({}, data().exercises, { chinup: chin }) });
   const r = data(); // chinup を知らない古い版のファイル
   assert.deepEqual(mergeData(l, r).exercises.chinup, chin);
   assert.deepEqual(mergeData(r, l).exercises.chinup, chin);
   assert.deepEqual(Object.keys(mergeData(l, r).exercises), ['bench', 'chinup', 'squat']);
+});
+
+test('補助種目（新しい種目）も統合で落ちない。片側にしかない種目はその側の値', () => {
+  const acc = {
+    triceps_ext: { id: 'triceps_ext', weight: 11.25, updatedAt: '2026-12-28T00:00:00.000Z' },
+    barbell_curl: { id: 'barbell_curl', weight: 20, updatedAt: T0 },
+    back_ext: { id: 'back_ext', weight: 2.5, bodyweight: true, updatedAt: '2026-12-28T00:00:00.000Z' },
+    barbell_row: { id: 'barbell_row', weight: 42.5, updatedAt: '2026-12-28T00:00:00.000Z' },
+    rdl: { id: 'rdl', weight: 60, updatedAt: T0 },
+  };
+  const l = data({ exercises: Object.assign({}, data().exercises, acc) });
+  const r = data({ exercises: { squat: { id: 'squat', weight: 70, updatedAt: '2026-12-28T00:00:00.000Z' }, bench: data().exercises.bench } }); // 補助種目を知らない古い版
+  for (const m of [mergeData(l, r), mergeData(r, l)]) {
+    for (const k of Object.keys(acc)) assert.deepEqual(m.exercises[k], acc[k]);
+    assert.equal(m.exercises.squat.weight, 70);
+  }
+  // どちらにもある補助種目は新しい側
+  const r2 = data({ exercises: Object.assign({}, data().exercises, acc, { rdl: { id: 'rdl', weight: 65, updatedAt: '2026-12-29T00:00:00.000Z' } }) });
+  assert.equal(mergeData(l, r2).exercises.rdl.weight, 65);
 });

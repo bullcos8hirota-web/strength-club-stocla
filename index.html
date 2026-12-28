@@ -186,13 +186,8 @@
             <div class="bg-white border-2 border-sc-light rounded-2xl p-4 space-y-3 shadow-sm">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-black text-sc-navy whitespace-nowrap">重量推移グラフ</h2>
-                    <select id="graphExerciseSelect" aria-label="グラフの種目" class="bg-sc-light border border-sc-blue/30 text-sc-navy text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-sc-blue">
-                        <option value="squat">スクワット (ローバー)</option>
-                        <option value="bench">ベンチプレス</option>
-                        <option value="deadlift">デッドリフト</option>
-                        <option value="ohp">プレス</option>
-                        <option value="clean">パワークリーン</option>
-                        <option value="chinup">チンニング（加重）</option>
+                    <select id="graphExerciseSelect" aria-label="グラフの種目" class="min-w-0 max-w-[62%] bg-sc-light border border-sc-blue/30 text-sc-navy text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-sc-blue">
+                        <!-- 種目のデータから作る（buildGraphOptions） -->
                     </select>
                 </div>
                 <div id="graphContainer" class="w-full h-48 bg-sc-white rounded-xl border border-sc-light flex items-center justify-center p-2"></div>
@@ -403,6 +398,8 @@
             const AVAILABLE_PLATES = [20, 15, 10, 5, 2.5, 1.25, 0.5];
             const WORKOUT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']; // ワークアウトは最大6つ
             const MAX_EXERCISES_PER_WORKOUT = 6;
+            const APP_DEFINED_FIELDS = ['name', 'short', 'sub', 'category', 'plates', 'bodyweight'];
+            const CATEGORY_LABELS = { main: 'メイン種目', accessory: '補助種目' };
             const MAX_DEFAULT_SETS = 10; // 編集画面で決める「いつものセット数」1〜10
             const MAX_DEFAULT_REPS = 10; // 「回数」1〜10
 
@@ -417,14 +414,21 @@
                     items: { A: ['squat', 'bench', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] }
                 },
                 workoutsUpdatedAt: EPOCH,
+                // category: 'main'（メイン種目）| 'accessory'（補助種目）。plates: true ならプレート計算機を出す。
+                // bodyweight: true は自重系（weight は加重の kg、0 = 自重）。名前・略称・sub・この3つの印はアプリ側の値を使う（normalizeData）
                 exercises: {
-                    squat:    { id: 'squat',    short: 'SQ',  name: 'スクワット (ローバー)', sub: '下半身・体幹',   weight: 60, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    bench:    { id: 'bench',    short: 'BP',  name: 'ベンチプレス',         sub: '上半身プレス',   weight: 50, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    deadlift: { id: 'deadlift', short: 'DL',  name: 'デッドリフト',         sub: '背面・股関節',   weight: 80, increment: 2.5, sets: 1, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    ohp:      { id: 'ohp',      short: 'OHP', name: 'プレス', sub: '肩・体幹プレス', weight: 30, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    clean:    { id: 'clean',    short: 'PC',  name: 'パワークリーン',       sub: '爆発力・連動性', weight: 40, increment: 2.5, sets: 5, reps: 3, failCount: 0, updatedAt: EPOCH },
-                    // 自重系: weight は加重の kg（0 = 自重）。プレート計算機は出さない
-                    chinup:   { id: 'chinup',   short: 'CH',  name: 'チンニング',           sub: '背中・腕',       weight: 0,  increment: 2.5, sets: 3, reps: 10, failCount: 0, bodyweight: true, updatedAt: EPOCH }
+                    squat:        { id: 'squat',        short: 'SQ',  name: 'スクワット (ローバー)',   sub: '下半身・体幹',       category: 'main',      plates: true, weight: 60, increment: 2.5,  sets: 3, reps: 5,  failCount: 0, updatedAt: EPOCH },
+                    bench:        { id: 'bench',        short: 'BP',  name: 'ベンチプレス',           sub: '上半身プレス',       category: 'main',      plates: true, weight: 50, increment: 2.5,  sets: 3, reps: 5,  failCount: 0, updatedAt: EPOCH },
+                    deadlift:     { id: 'deadlift',     short: 'DL',  name: 'デッドリフト',           sub: '背面・股関節',       category: 'main',      plates: true, weight: 80, increment: 2.5,  sets: 1, reps: 5,  failCount: 0, updatedAt: EPOCH },
+                    ohp:          { id: 'ohp',          short: 'OHP', name: 'プレス',                 sub: '肩・体幹プレス',     category: 'main',      plates: true, weight: 30, increment: 2.5,  sets: 3, reps: 5,  failCount: 0, updatedAt: EPOCH },
+                    clean:        { id: 'clean',        short: 'PC',  name: 'パワークリーン',         sub: '爆発力・連動性',     category: 'main',      plates: true, weight: 40, increment: 2.5,  sets: 5, reps: 3,  failCount: 0, updatedAt: EPOCH },
+                    // ここから補助種目
+                    chinup:       { id: 'chinup',       short: 'CU',  name: 'チンアップ',             sub: '背中・腕',           category: 'accessory', bodyweight: true, weight: 0, increment: 2.5, sets: 3, reps: 10, failCount: 0, updatedAt: EPOCH },
+                    triceps_ext:  { id: 'triceps_ext',  short: 'TE',  name: 'トライセプスエクステンション', sub: '上腕三頭筋',   category: 'accessory', weight: 10, increment: 1.25, sets: 3, reps: 10, failCount: 0, updatedAt: EPOCH },
+                    barbell_curl: { id: 'barbell_curl', short: 'BC',  name: 'バーベルカール',         sub: '上腕二頭筋',         category: 'accessory', plates: true, weight: 20, increment: 1.25, sets: 3, reps: 10, failCount: 0, updatedAt: EPOCH },
+                    back_ext:     { id: 'back_ext',     short: 'BE',  name: 'バックエクステンション', sub: '背面・体幹',         category: 'accessory', bodyweight: true, weight: 0, increment: 2.5, sets: 3, reps: 10, failCount: 0, updatedAt: EPOCH },
+                    barbell_row:  { id: 'barbell_row',  short: 'ROW', name: 'バーベルロウ',           sub: '背中',               category: 'accessory', plates: true, weight: 40, increment: 2.5,  sets: 3, reps: 8,  failCount: 0, updatedAt: EPOCH },
+                    rdl:          { id: 'rdl',          short: 'RDL', name: 'RDL（ルーマニアンデッドリフト）', sub: 'ハムストリング・臀部', category: 'accessory', plates: true, weight: 60, increment: 2.5, sets: 3, reps: 8, failCount: 0, updatedAt: EPOCH }
                 },
                 history: [],
                 deletedIds: {}
@@ -458,12 +462,11 @@
                         if (parsed.exercises[k]) {
                             mergedExercises[k] = Object.assign({}, base.exercises[k], parsed.exercises[k]);
                             mergedExercises[k].updatedAt = parsed.exercises[k].updatedAt || legacyStamp;
-                            // 種目の名前と自重系かどうかはアプリ側で決める（保存済みの古い名前を使わない）
-                            mergedExercises[k].name = base.exercises[k].name;
-                            mergedExercises[k].short = base.exercises[k].short;
-                            mergedExercises[k].sub = base.exercises[k].sub;
-                            if (base.exercises[k].bodyweight) mergedExercises[k].bodyweight = true;
-                            else delete mergedExercises[k].bodyweight;
+                            // 種目の名前・種類・印はアプリ側で決める（保存済みの古い名前「チンニング」なども使わない）
+                            APP_DEFINED_FIELDS.forEach(function (f) {
+                                if (base.exercises[k][f] === undefined) delete mergedExercises[k][f];
+                                else mergedExercises[k][f] = base.exercises[k][f];
+                            });
                         }
                     });
                 }
@@ -786,6 +789,8 @@
                         targetReps: Number(ex.reps) || 5,
                         failCount: Number(ex.failCount) || 0,
                         bodyweight: !!ex.bodyweight,
+                        plates: !!ex.plates,
+                        accessory: ex.category === 'accessory',
                         sets: sets
                     };
                 });
@@ -847,7 +852,33 @@
             let woDraftEx = null; // 種目ごとの いつものセット数・回数 { id: { sets, reps } }
 
             function exerciseIdList() {
-                return Object.keys(DEFAULT_DATA.exercises); // 候補の表示順
+                return Object.keys(DEFAULT_DATA.exercises); // 候補の表示順（メイン → 補助）
+            }
+
+            // <select> に「メイン種目」「補助種目」の optgroup で種目を入れる
+            function fillExerciseOptions(sel, ids, labelFn) {
+                Object.keys(CATEGORY_LABELS).forEach(function (cat) {
+                    const inCat = ids.filter(function (id) { return appData.exercises[id].category === cat; });
+                    if (!inCat.length) return;
+                    const group = document.createElement('optgroup');
+                    group.label = CATEGORY_LABELS[cat];
+                    group.setAttribute('data-category', cat);
+                    inCat.forEach(function (id) {
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = labelFn(appData.exercises[id]);
+                        group.appendChild(opt);
+                    });
+                    sel.appendChild(group);
+                });
+            }
+
+            function buildGraphOptions() {
+                const sel = document.getElementById('graphExerciseSelect');
+                const prev = sel.value || 'squat';
+                sel.innerHTML = '';
+                fillExerciseOptions(sel, exerciseIdList(), function (ex) { return ex.name + (ex.bodyweight ? '（加重）' : ''); });
+                sel.value = appData.exercises[prev] ? prev : 'squat';
             }
 
             function clampInt(v, min, max) {
@@ -983,12 +1014,7 @@
                     const sel = document.createElement('select');
                     sel.id = 'woAddSel_' + k;
                     sel.className = 'flex-1 min-w-0 bg-white border-2 border-sc-light rounded-xl px-2 py-2 text-sm font-bold text-sc-navy focus:outline-none focus:border-sc-blue disabled:opacity-40';
-                    candidates.forEach(function (id) {
-                        const opt = document.createElement('option');
-                        opt.value = id;
-                        opt.textContent = appData.exercises[id].short + '  ' + appData.exercises[id].name;
-                        sel.appendChild(opt);
-                    });
+                    fillExerciseOptions(sel, candidates, function (ex) { return ex.short + '  ' + ex.name; });
                     sel.disabled = full || candidates.length === 0;
                     const addBtn = document.createElement('button');
                     addBtn.type = 'button';
@@ -1034,9 +1060,17 @@
             function renderExerciseSettings() {
                 const box = document.getElementById('woExerciseSettings');
                 box.innerHTML = '';
+                let lastCat = null;
                 exerciseIdList().forEach(function (id) {
                     const ex = appData.exercises[id];
                     const d = woDraftEx[id];
+                    if (ex.category !== lastCat) {
+                        lastCat = ex.category;
+                        const h = document.createElement('div');
+                        h.className = 'px-4 py-1.5 bg-sc-white text-[11px] font-black text-sc-blue tracking-wider';
+                        h.textContent = CATEGORY_LABELS[ex.category] || '';
+                        box.appendChild(h);
+                    }
                     const row = document.createElement('div');
                     row.className = 'px-4 py-3 space-y-2';
                     row.setAttribute('data-wo-ex', id);
@@ -1197,9 +1231,17 @@
                     nameRow.className = 'flex items-center gap-2 flex-wrap';
 
                     const h3 = document.createElement('h3');
-                    h3.className = 'text-base font-black tracking-wide whitespace-nowrap';
+                    h3.className = 'text-base font-black tracking-wide whitespace-nowrap truncate max-w-full';
                     h3.textContent = ex.name;
                     nameRow.appendChild(h3);
+
+                    if (ex.accessory) {
+                        const acc = document.createElement('span');
+                        acc.className = 'text-[10px] font-black px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-sc-light text-sc-navy';
+                        acc.textContent = '補助';
+                        acc.setAttribute('data-accessory-badge', ex.id);
+                        nameRow.appendChild(acc);
+                    }
 
                     if (ex.failCount > 0) {
                         const badge = document.createElement('span');
@@ -1224,7 +1266,7 @@
                     });
 
                     header.appendChild(titleWrap);
-                    if (!ex.bodyweight) header.appendChild(calcBtn); // 自重系にはプレート計算機を出さない
+                    if (ex.plates) header.appendChild(calcBtn); // プレート計算機は plates の印がある種目だけ
                     card.appendChild(header);
 
                     // Deload Banner (3 failures)。自重系で加重なしのときは下げようがないので出さない
@@ -1714,7 +1756,7 @@
                         '<option value="true">達成</option><option value="false">未達</option></select>' +
                         '</div>' +
                         '<div class="grid grid-cols-3 gap-2">' +
-                        '<div><label for="pastW_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">' + (ex.bodyweight ? '加重(kg・0=自重)' : '重量(kg)') + '</label><input type="number" min="0" step="0.5" id="pastW_' + id + '" value="' + ex.weight + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label for="pastW_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">' + (ex.bodyweight ? '加重(kg・0=自重)' : '重量(kg)') + '</label><input type="number" min="0" step="0.25" id="pastW_' + id + '" value="' + ex.weight + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
                         '<div><label for="pastS_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">セット数</label><input type="number" min="1" max="10" id="pastS_' + id + '" value="' + ex.sets + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
                         '<div><label for="pastR_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">回数</label><input type="number" min="1" max="30" id="pastR_' + id + '" value="' + ex.reps + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
                         '</div></div>'
@@ -1875,6 +1917,7 @@
                 persistLocal(); // 古い形のデータは新しい形にして書き戻す
                 initSession();
                 document.getElementById('sessionDateInput').value = getTodayStr();
+                buildGraphOptions();
                 updateCoverAndHeader();
                 renderWorkoutTab();
                 updateTimerUI();

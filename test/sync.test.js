@@ -163,7 +163,7 @@ test('Google ドライブ同期: ログイン → 作成 → 自動同期 → �
   assert.equal(drive.files.size, 1);
   assert.equal(drive.data().schemaVersion, 3);
   assert.deepEqual(drive.data().workouts, { order: ['A', 'B'], items: { A: ['squat', 'bench', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] } });
-  assert.ok(drive.data().exercises.chinup, '種目マスタのチンニングがドライブにない');
+  assert.ok(drive.data().exercises.chinup, '種目マスタのチンアップがドライブにない');
   assert.deepEqual(drive.data().history, []);
   assert.ok(await A.page.isVisible('#btnSyncLogout'));
   if (SHOTS) await A.page.screenshot({ path: path.join(SHOTS, 'stocla-sync-cover-on.png') });

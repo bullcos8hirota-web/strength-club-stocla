@@ -1,4 +1,4 @@
-// Workout の組み合わせ（基本・編集・切り替え）、チンニング（自重・加重）、いつものセット数・回数の動作確認（Playwright）。外部通信なし。
+// Workout の組み合わせ（基本・編集・切り替え）、チンアップ（自重・加重）、いつものセット数・回数の動作確認（Playwright）。外部通信なし。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
@@ -75,7 +75,7 @@ test('新規: A = SQ/BP/DL、B = SQ/OHP/DL。保存で次回が B、さらに保
   await done(t);
 });
 
-test('編集: A にチンニング・並べ替え・C を作って PC → 表紙・ヘッダー・画面・過去記録に反映。A→B→C→A。基本に戻す', async () => {
+test('編集: A にチンアップ・並べ替え・C を作って PC → 表紙・ヘッダー・画面・過去記録に反映。A→B→C→A。基本に戻す', async () => {
   const t = await open();
   const { page } = t;
   await page.click('#btnOpenWorkoutsCover');
@@ -84,7 +84,7 @@ test('編集: A にチンニング・並べ替え・C を作って PC → 表紙
   assert.deepEqual(await editorItems(page, 'B'), ['squat', 'ohp', 'deadlift']);
   // 候補には、すでに入っている種目は出ない（重複不可）
   const candA = await page.$$eval('#woAddSel_A option', (els) => els.map((e) => e.value));
-  assert.deepEqual(candA, ['ohp', 'clean', 'chinup']);
+  assert.deepEqual(candA, ['ohp', 'clean', 'chinup', 'triceps_ext', 'barbell_curl', 'back_ext', 'barbell_row', 'rdl']);
 
   await addToWorkout(page, 'A', 'chinup');
   assert.deepEqual(await editorItems(page, 'A'), ['squat', 'bench', 'deadlift', 'chinup']);
@@ -115,10 +115,10 @@ test('編集: A にチンニング・並べ替え・C を作って PC → 表紙
   await page.waitForSelector('#workoutsModal.hidden', { state: 'attached' });
 
   // 表紙・ヘッダー・ワークアウト画面
-  assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / BP / CH / DL');
+  assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / BP / CU / DL');
   await page.click('#btnStartApp');
   assert.equal(await page.textContent('#currentWorkoutBadge'), 'Workout A');
-  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'ベンチプレス', 'チンニング', 'デッドリフト']);
+  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'ベンチプレス', 'チンアップ', 'デッドリフト']);
   const s1 = await stored(page);
   assert.deepEqual(s1.workouts, { order: ['A', 'B', 'C'], items: { A: ['squat', 'bench', 'chinup', 'deadlift'], B: ['squat', 'ohp', 'deadlift'], C: ['squat', 'clean'] } });
   assert.ok(Date.parse(s1.workoutsUpdatedAt) > 0);
@@ -141,7 +141,7 @@ test('編集: A にチンニング・並べ替え・C を作って PC → 表紙
   // 履歴タブの組み合わせと、過去の記録を追加
   await page.click('#navHistory');
   assert.match(await page.textContent('[data-workout-summary="C"]'), /SQ \/ PC/);
-  assert.match(await page.textContent('[data-workout-summary="A"]'), /SQ \/ BP \/ CH \/ DL.*次回/);
+  assert.match(await page.textContent('[data-workout-summary="A"]'), /SQ \/ BP \/ CU \/ DL.*次回/);
   await page.click('#btnOpenAddHistory');
   assert.deepEqual(await page.$$eval('#pastWorkoutType option', (els) => els.map((e) => e.value)), ['A', 'B', 'C']);
   await page.selectOption('#pastWorkoutType', 'C');
@@ -236,7 +236,7 @@ test('次回のワークアウトを消すと最初のワークアウトに。�
   await done(t);
 });
 
-test('チンニング: 初期値 3×10、計算機なし、0 で「自重」、+ で +2.5kg、全セット 10 回で次回 +2.5kg', async () => {
+test('チンアップ: 初期値 3×10、計算機なし、0 で「自重」、+ で +2.5kg、全セット 10 回で次回 +2.5kg', async () => {
   const t = await open();
   const { page } = t;
   await page.click('#btnOpenWorkoutsCover');
@@ -248,7 +248,7 @@ test('チンニング: 初期値 3×10、計算機なし、0 で「自重」、+
   await page.click('#btnWoSave');
   await page.click('#btnStartApp');
 
-  const ch = card(page, 'チンニング');
+  const ch = card(page, 'チンアップ');
   assert.match(await ch.textContent(), /背中・腕 • 目標 3×10/);
   assert.equal(await ch.locator('button.rounded-full').count(), 3);
   assert.deepEqual(await ch.locator('button.rounded-full').allTextContents(), ['10REPS', '10REPS', '10REPS']);
@@ -258,36 +258,36 @@ test('チンニング: 初期値 3×10、計算機なし、0 で「自重」、+
   await ch.locator('button', { hasText: '＋' }).first().click();
   assert.equal(await page.textContent('[data-weight-display="chinup"]'), '+2.5kg');
   assert.equal((await stored(page)).exercises.chinup.weight, 2.5);
-  await card(page, 'チンニング').locator('button', { hasText: '−' }).first().click();
+  await card(page, 'チンアップ').locator('button', { hasText: '−' }).first().click();
   assert.equal(await page.textContent('[data-weight-display="chinup"]'), '自重');
-  await card(page, 'チンニング').locator('button', { hasText: '−' }).first().click();
+  await card(page, 'チンアップ').locator('button', { hasText: '−' }).first().click();
   assert.equal((await stored(page)).exercises.chinup.weight, 0); // 0 より下がらない
   // 丸ボタン: タップで 10 回 → 再タップで 9 回
-  const first = card(page, 'チンニング').locator('button.rounded-full').first();
+  const first = card(page, 'チンアップ').locator('button.rounded-full').first();
   await first.click();
-  assert.equal(await card(page, 'チンニング').locator('button.rounded-full').first().textContent(), '10DONE');
-  await card(page, 'チンニング').locator('button.rounded-full').first().click();
-  assert.equal(await card(page, 'チンニング').locator('button.rounded-full').first().textContent(), '9DONE');
-  await card(page, 'チンニング').locator('button.rounded-full').first().click(); // 8 回
+  assert.equal(await card(page, 'チンアップ').locator('button.rounded-full').first().textContent(), '10DONE');
+  await card(page, 'チンアップ').locator('button.rounded-full').first().click();
+  assert.equal(await card(page, 'チンアップ').locator('button.rounded-full').first().textContent(), '9DONE');
+  await card(page, 'チンアップ').locator('button.rounded-full').first().click(); // 8 回
   await page.waitForTimeout(50);
   if (SHOTS) {
-    await card(page, 'チンニング').scrollIntoViewIfNeeded();
+    await card(page, 'チンアップ').scrollIntoViewIfNeeded();
     await page.evaluate(() => document.getElementById('toast').classList.add('hidden'));
     await page.screenshot({ path: path.join(SHOTS, 'stocla-chinup.png') });
   }
   // 1セット目を 10 回に戻す: 0 回 → 未完了 → もう一度タップで 10 回
-  for (let i = 0; i < 9; i++) await card(page, 'チンニング').locator('button.rounded-full').first().click();
-  assert.equal(await card(page, 'チンニング').locator('button.rounded-full').first().textContent(), '10REPS');
-  const circles = () => card(page, 'チンニング').locator('button.rounded-full');
+  for (let i = 0; i < 9; i++) await card(page, 'チンアップ').locator('button.rounded-full').first().click();
+  assert.equal(await card(page, 'チンアップ').locator('button.rounded-full').first().textContent(), '10REPS');
+  const circles = () => card(page, 'チンアップ').locator('button.rounded-full');
   const body = await finishWith(page, [circles().nth(0), circles().nth(1), circles().nth(2)]);
-  assert.match(body, /チンニング: 達成 → 次回 \+2\.5kg \(\+2\.5kg\)/);
+  assert.match(body, /チンアップ: 達成 → 次回 \+2\.5kg \(\+2\.5kg\)/);
   const s = await stored(page);
   assert.equal(s.exercises.chinup.weight, 2.5);
   const rec = s.history[0].exercises.find((e) => e.id === 'chinup');
   assert.equal(rec.weight, 0);
   assert.deepEqual(rec.sets.map((x) => x.repsDone), [10, 10, 10]);
   await page.click('#navHistory');
-  assert.match(await page.textContent('#historyList'), /チンニング自重 \(3S\)達成/);
+  assert.match(await page.textContent('#historyList'), /チンアップ自重 \(3S\)達成/);
   await page.selectOption('#graphExerciseSelect', 'chinup');
   assert.match(await page.textContent('#graphStats'), /初回: 自重/);
   // 過去の記録: 0（自重）がそのまま保存される
@@ -360,5 +360,154 @@ test('いつものセット数・回数: デッドリフトを 3 セットにす
   await page.reload();
   await page.click('#btnStartApp');
   assert.equal(await dl().locator('button.rounded-full').count(), 3);
+  await done(t);
+});
+
+const ACCESSORY_IDS = ['chinup', 'triceps_ext', 'barbell_curl', 'back_ext', 'barbell_row', 'rdl'];
+const groupsOf = (page, sel) => page.$$eval(`${sel} optgroup`, (gs) => gs.map((g) => ({ label: g.label, ids: [...g.querySelectorAll('option')].map((o) => o.value) })));
+
+test('チンアップ: 保存済みの古い名前「チンニング」・略称 CH もアプリ側の名前に。新しい種目はマスタに足すが組み合わせには入れない', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const old = {
+    schemaVersion: 3, updatedAt: '2026-12-27T00:00:00.000Z', nextWorkout: 'A', nextWorkoutUpdatedAt: '2026-12-27T00:00:00.000Z',
+    workouts: { order: ['A', 'B'], items: { A: ['squat', 'bench', 'chinup', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] } },
+    workoutsUpdatedAt: '2026-12-27T00:00:00.000Z',
+    exercises: {
+      chinup: { id: 'chinup', short: 'CH', name: 'チンニング', sub: '背中・腕', category: 'main', weight: 5, increment: 2.5, sets: 3, reps: 10, failCount: 0, bodyweight: true, updatedAt: '2026-12-27T00:00:00.000Z' },
+      ohp: { id: 'ohp', short: 'OHP', name: 'オーバーヘッドプレス', sub: '肩・体幹プレス', weight: 35, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: '2026-12-27T00:00:00.000Z' },
+    },
+    history: [], deletedIds: {},
+  };
+  await ctx.addInitScript((d) => { if (!localStorage.getItem('strength_club_stocla_v3')) localStorage.setItem('strength_club_stocla_v3', d); }, JSON.stringify(old));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(srv.url);
+  assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / BP / CU / DL');
+  const s = await stored(page);
+  assert.equal(s.exercises.chinup.name, 'チンアップ');
+  assert.equal(s.exercises.chinup.short, 'CU');
+  assert.equal(s.exercises.chinup.category, 'accessory'); // 種類もアプリ側の値
+  assert.equal(s.exercises.chinup.weight, 5); // 重さは残る
+  assert.equal(s.exercises.ohp.name, 'プレス');
+  assert.equal(s.exercises.ohp.weight, 35);
+  // 新しい補助種目はマスタに足すが、組み合わせは今のまま
+  for (const k of ['triceps_ext', 'barbell_curl', 'back_ext', 'barbell_row', 'rdl']) {
+    assert.equal(s.exercises[k].category, 'accessory', k);
+    assert.equal(s.exercises[k].updatedAt, '1970-01-01T00:00:00.000Z');
+  }
+  for (const k of ['squat', 'bench', 'deadlift', 'ohp', 'clean']) assert.equal(s.exercises[k].category, 'main', k);
+  assert.deepEqual(s.workouts, old.workouts);
+  await page.click('#btnStartApp');
+  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'ベンチプレス', 'チンアップ', 'デッドリフト']);
+  assert.equal(await page.textContent('[data-weight-display="chinup"]'), '+5kg');
+  assert.deepEqual(await page.$$eval('[data-accessory-badge]', (els) => els.map((e) => e.getAttribute('data-accessory-badge'))), ['chinup']);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test('補助種目: 編集画面の「補助種目」グループから追加。計算機・自重表示・「補助」表示・刻み。グラフの選択肢', async () => {
+  const t = await open();
+  const { page } = t;
+  await page.click('#btnOpenWorkoutsCover');
+  // 追加の選択肢は optgroup で「メイン種目」「補助種目」に分かれる
+  assert.deepEqual(await groupsOf(page, '#woAddSel_A'), [
+    { label: 'メイン種目', ids: ['ohp', 'clean'] },
+    { label: '補助種目', ids: ACCESSORY_IDS },
+  ]);
+  assert.deepEqual(await page.$$eval('#woAddSel_A optgroup[label="補助種目"] option', (os) => os.map((o) => o.textContent)),
+    ['CU  チンアップ', 'TE  トライセプスエクステンション', 'BC  バーベルカール', 'BE  バックエクステンション', 'ROW  バーベルロウ', 'RDL  RDL（ルーマニアンデッドリフト）']);
+  await addToWorkout(page, 'A', 'back_ext');
+  await addToWorkout(page, 'A', 'barbell_row');
+  // 追加した種目は候補から消える
+  assert.deepEqual(await page.$$eval('#woAddSel_A optgroup[label="補助種目"] option', (os) => os.map((o) => o.value)), ['chinup', 'triceps_ext', 'barbell_curl', 'rdl']);
+  await page.click('#btnWoAddWorkout');
+  for (const id of ['squat', 'triceps_ext', 'barbell_curl', 'rdl', 'chinup']) await addToWorkout(page, 'C', id);
+  assert.deepEqual(await editorItems(page, 'A'), ['squat', 'bench', 'deadlift', 'back_ext', 'barbell_row']);
+  assert.deepEqual(await editorItems(page, 'C'), ['squat', 'triceps_ext', 'barbell_curl', 'rdl', 'chinup']);
+  // いつものセット数・回数の初期値
+  for (const [id, sets, reps] of [['triceps_ext', '3', '10'], ['barbell_curl', '3', '10'], ['back_ext', '3', '10'], ['barbell_row', '3', '8'], ['rdl', '3', '8'], ['chinup', '3', '10']]) {
+    assert.equal(await page.textContent(`[data-wo-sets="${id}"]`), sets, id);
+    assert.equal(await page.textContent(`[data-wo-reps="${id}"]`), reps, id);
+  }
+  if (SHOTS) {
+    await page.locator('[data-wo-card="C"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(SHOTS, 'stocla-editor-accessory.png') });
+  }
+  await page.click('#btnWoSave');
+  assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / BP / DL / BE / ROW');
+  await page.click('#btnStartApp');
+
+  const calc = (name) => card(page, name).locator('button', { hasText: '計算機' }).count();
+  // A: バックエクステンションは自重系（計算機なし・「自重」）、バーベルロウは計算機あり
+  assert.equal(await calc('バックエクステンション'), 0);
+  assert.equal(await page.textContent('[data-weight-display="back_ext"]'), '自重');
+  await card(page, 'バックエクステンション').locator('button', { hasText: '＋' }).first().click();
+  assert.equal(await page.textContent('[data-weight-display="back_ext"]'), '+2.5kg');
+  assert.equal(await calc('バーベルロウ'), 1);
+  assert.match(await card(page, 'バーベルロウ').textContent(), /背中 • 目標 3×8/);
+  assert.equal(await page.textContent('[data-weight-display="barbell_row"]'), '40kg');
+  assert.equal(await calc('スクワット'), 1);
+  assert.deepEqual(await page.$$eval('[data-accessory-badge]', (els) => els.map((e) => e.getAttribute('data-accessory-badge') + ':' + e.textContent)), ['back_ext:補助', 'barbell_row:補助']);
+  await card(page, 'バーベルロウ').locator('button', { hasText: '計算機' }).click();
+  assert.match(await page.textContent('#plateModalTitle'), /バーベルロウ \(40kg\)/);
+  await page.locator('#plateModal [data-close-modal="plateModal"]').first().click();
+
+  // C: トライセプスエクステンション・チンアップは計算機なし、バーベルカール・RDL は計算機あり
+  await page.click('#btnToggleWorkoutHeader');
+  await page.click('#btnToggleWorkoutHeader');
+  assert.equal(await page.textContent('#workoutTitle'), 'Workout C');
+  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'トライセプスエクステンション', 'バーベルカール', 'RDL（ルーマニアンデッドリフト）', 'チンアップ']);
+  assert.equal(await calc('トライセプスエクステンション'), 0);
+  assert.equal(await page.textContent('[data-weight-display="triceps_ext"]'), '10kg');
+  assert.match(await card(page, 'トライセプスエクステンション').textContent(), /刻み幅: ±1\.25kg/);
+  assert.equal(await calc('バーベルカール'), 1);
+  assert.equal(await calc('RDL'), 1);
+  assert.equal(await calc('チンアップ'), 0);
+  assert.equal(await page.locator('[data-accessory-badge]').count(), 4);
+  assert.equal(await card(page, 'スクワット').locator('[data-accessory-badge]').count(), 0);
+  if (SHOTS) {
+    await page.evaluate(() => document.getElementById('toast').classList.add('hidden'));
+    await card(page, 'トライセプスエクステンション').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(SHOTS, 'stocla-workout-accessory.png') });
+  }
+  // 全セットで目標回数（10回）→ 次回はその種目の刻み（1.25kg）だけ重く
+  const te = () => card(page, 'トライセプスエクステンション').locator('button.rounded-full');
+  const body = await finishWith(page, [te().nth(0), te().nth(1), te().nth(2)]);
+  assert.match(body, /トライセプスエクステンション: 達成 → 次回 11\.25kg \(\+1\.25kg\)/);
+  const s = await stored(page);
+  assert.equal(s.exercises.triceps_ext.weight, 11.25);
+  assert.equal(s.exercises.triceps_ext.failCount, 0);
+  assert.equal(s.exercises.rdl.failCount, 1); // 未達は失敗回数が増え、重さはそのまま
+  assert.equal(s.exercises.rdl.weight, 60);
+
+  // グラフの選択肢は種目のデータから作り、補助種目も選べる
+  await page.click('#navHistory');
+  assert.deepEqual(await groupsOf(page, '#graphExerciseSelect'), [
+    { label: 'メイン種目', ids: ['squat', 'bench', 'deadlift', 'ohp', 'clean'] },
+    { label: '補助種目', ids: ACCESSORY_IDS },
+  ]);
+  assert.equal(await page.inputValue('#graphExerciseSelect'), 'squat');
+  await page.selectOption('#graphExerciseSelect', 'triceps_ext');
+  assert.match(await page.textContent('#graphStats'), /初回: 10kg/);
+  await page.selectOption('#graphExerciseSelect', 'back_ext');
+  assert.match(await page.textContent('#graphContainer'), /まだありません/);
+  await done(t);
+});
+
+test('補助種目: 3回続けて届かないとデロード表示。自重で 0kg のときは出さない', async () => {
+  const t = await open();
+  const { page } = t;
+  await page.evaluate((k) => {
+    const d = JSON.parse(localStorage.getItem(k));
+    d.workouts.items.A = ['barbell_row', 'back_ext'];
+    d.exercises.barbell_row.failCount = 3;
+    d.exercises.back_ext.failCount = 3;
+    localStorage.setItem(k, JSON.stringify(d));
+  }, KEY);
+  await page.reload();
+  await page.click('#btnStartApp');
+  assert.match(await card(page, 'バーベルロウ').textContent(), /10%デロード（35kg）を推奨/);
+  assert.doesNotMatch(await card(page, 'バックエクステンション').textContent(), /デロード/);
   await done(t);
 });
