@@ -60,3 +60,45 @@ test('統合は何度やっても同じ（冪等・順番によらない記録�
   assert.equal(canonical(mergeData(m1, m1)), canonical(m1));
   assert.deepEqual(mergeData(r, l).history.map((h) => h.id), m1.history.map((h) => h.id));
 });
+
+const BASIC = { order: ['A', 'B'], items: { A: ['squat', 'bench', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] } };
+const CUSTOM = { order: ['A', 'B', 'C'], items: { A: ['squat', 'bench', 'deadlift', 'chinup'], B: ['squat', 'ohp', 'deadlift'], C: ['squat', 'clean'] } };
+
+test('組み合わせ（workouts）は workoutsUpdatedAt が新しい側。同じなら端末側', () => {
+  const l = data({ workouts: BASIC, workoutsUpdatedAt: '2026-12-20T00:00:00.000Z' });
+  const r = data({ workouts: CUSTOM, workoutsUpdatedAt: '2026-12-21T00:00:00.000Z' });
+  const m = mergeData(l, r);
+  assert.deepEqual(m.workouts, CUSTOM);
+  assert.equal(m.workoutsUpdatedAt, '2026-12-21T00:00:00.000Z');
+  // 逆向きでも新しい側
+  assert.deepEqual(mergeData(r, l).workouts, CUSTOM);
+  // 端末側が新しければ端末側
+  const m2 = mergeData(data({ workouts: CUSTOM, workoutsUpdatedAt: '2026-12-22T00:00:00.000Z' }), data({ workouts: BASIC, workoutsUpdatedAt: '2026-12-21T00:00:00.000Z' }));
+  assert.deepEqual(m2.workouts, CUSTOM);
+  // 同じ時刻（どちらも初期値）なら端末側
+  assert.deepEqual(mergeData(data({ workouts: CUSTOM, workoutsUpdatedAt: T0 }), data({ workouts: BASIC, workoutsUpdatedAt: T0 })).workouts, CUSTOM);
+  // 片側にしかない（古い版が書いたファイル）ならそれを使う
+  assert.deepEqual(mergeData(data({ workouts: CUSTOM, workoutsUpdatedAt: '2026-12-22T00:00:00.000Z' }), data()).workouts, CUSTOM);
+  assert.deepEqual(mergeData(data(), data({ workouts: CUSTOM, workoutsUpdatedAt: '2026-12-22T00:00:00.000Z' })).workouts, CUSTOM);
+  // 冪等
+  assert.equal(canonical(mergeData(m, r)), canonical(m));
+});
+
+test('採った組み合わせにない次回（消した C など）は最初のワークアウトにする', () => {
+  const l = data({ nextWorkout: 'C', nextWorkoutUpdatedAt: '2026-12-20T00:00:00.000Z', workouts: CUSTOM, workoutsUpdatedAt: '2026-12-19T00:00:00.000Z' });
+  const r = data({ nextWorkout: 'B', nextWorkoutUpdatedAt: '2026-12-18T00:00:00.000Z', workouts: BASIC, workoutsUpdatedAt: '2026-12-21T00:00:00.000Z' });
+  const m = mergeData(l, r);
+  assert.deepEqual(m.workouts, BASIC);
+  assert.equal(m.nextWorkout, 'A');
+  // 次回が新しい組み合わせにあれば、そのまま
+  assert.equal(mergeData(data({ nextWorkout: 'B', nextWorkoutUpdatedAt: '2026-12-20T00:00:00.000Z', workouts: BASIC }), r).nextWorkout, 'B');
+});
+
+test('種目マスタに増えた chinup も統合で落ちない', () => {
+  const chin = { id: 'chinup', short: 'CH', weight: 5, bodyweight: true, sets: 3, reps: 10, updatedAt: '2026-12-25T00:00:00.000Z' };
+  const l = data({ exercises: Object.assign({}, data().exercises, { chinup: chin }) });
+  const r = data(); // chinup を知らない古い版のファイル
+  assert.deepEqual(mergeData(l, r).exercises.chinup, chin);
+  assert.deepEqual(mergeData(r, l).exercises.chinup, chin);
+  assert.deepEqual(Object.keys(mergeData(l, r).exercises), ['bench', 'chinup', 'squat']);
+});

@@ -89,8 +89,15 @@ test('古い形の端末データ（schemaVersion なし）も読めて、新し
   const w = watch(page);
   await page.goto(srv.url);
   assert.equal(await page.textContent('#coverNextWorkout'), 'Workout B');
+  // 組み合わせがない古いデータは基本で補う（B は SQ / OHP / DL。以前の SQ / OHP / PC ではない）
+  assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / OHP / DL');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('strength_club_stocla_v3')));
-  assert.equal(saved.schemaVersion, 2);
+  assert.equal(saved.schemaVersion, 3);
+  assert.deepEqual(saved.workouts, { order: ['A', 'B'], items: { A: ['squat', 'bench', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] } });
+  assert.equal(saved.workoutsUpdatedAt, '1970-01-01T00:00:00.000Z');
+  assert.equal(saved.nextWorkout, 'B');
+  assert.equal(saved.history.length, 1);
+  assert.equal(saved.exercises.chinup.weight, 0);
   assert.equal(saved.exercises.squat.weight, 102.5);
   assert.ok(Date.parse(saved.exercises.squat.updatedAt) > 0);
   assert.equal(saved.exercises.bench.updatedAt, '1970-01-01T00:00:00.000Z');
@@ -98,6 +105,12 @@ test('古い形の端末データ（schemaVersion なし）も読めて、新し
   await page.click('#btnStartApp');
   await page.click('#navHistory');
   await page.waitForSelector('#historyList >> text=2026/11/1');
+  assert.match(await page.textContent('#historyList'), /100kg/);
+  await page.click('#navWorkout');
+  assert.equal(await page.textContent('#workoutTitle'), 'Workout B');
+  assert.deepEqual(await page.$$eval('#exerciseList h3', (els) => els.map((e) => e.textContent)), ['スクワット (ローバー)', 'オーバーヘッドプレス', 'デッドリフト']);
+  assert.equal(await page.textContent('[data-weight-display="squat"]'), '102.5kg');
+  await page.click('#navHistory');
   // 削除すると tombstone が残る
   await page.click('#historyList >> text=削除');
   await page.click('#msgButtons >> text=削除する');

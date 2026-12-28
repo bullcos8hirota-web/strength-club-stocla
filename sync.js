@@ -25,7 +25,8 @@
   }
 
   // 記録（history）は id の和集合。削除は deletedIds（id → 削除日時）で伝える。
-  // 種目の設定と nextWorkout は updatedAt が新しい側（同じなら local）を採用する。
+  // 種目の設定と nextWorkout は updatedAt が新しい側（同じなら local）を採用する。種目は両側のキーの和集合（増えた種目も落とさない）。
+  // ワークアウトの組み合わせ（workouts）は workoutsUpdatedAt が新しい側（同じなら local）。片側にしかなければそれを使う。
   function mergeData(local, remote) {
     const deletedIds = {};
     [local, remote].forEach(function (d) {
@@ -55,11 +56,18 @@
     });
 
     const remoteNext = time(remote.nextWorkoutUpdatedAt) > time(local.nextWorkoutUpdatedAt);
+    const remoteWorkouts = !!remote.workouts && (!local.workouts || time(remote.workoutsUpdatedAt) > time(local.workoutsUpdatedAt));
+    const workouts = remoteWorkouts ? remote.workouts : local.workouts;
+    let nextWorkout = remoteNext ? remote.nextWorkout : local.nextWorkout;
+    // 採った組み合わせにないワークアウト（別の端末で消した C など）が次回になっていたら、最初のワークアウトにする
+    if (workouts && Array.isArray(workouts.order) && workouts.order.length && workouts.order.indexOf(nextWorkout) === -1) nextWorkout = workouts.order[0];
     return {
       schemaVersion: Math.max(Number(local.schemaVersion) || 0, Number(remote.schemaVersion) || 0),
       updatedAt: maxIso(local.updatedAt, remote.updatedAt),
-      nextWorkout: remoteNext ? remote.nextWorkout : local.nextWorkout,
+      nextWorkout: nextWorkout,
       nextWorkoutUpdatedAt: remoteNext ? remote.nextWorkoutUpdatedAt : local.nextWorkoutUpdatedAt,
+      workouts: workouts,
+      workoutsUpdatedAt: remoteWorkouts ? remote.workoutsUpdatedAt : local.workoutsUpdatedAt,
       exercises: exercises,
       history: history,
       deletedIds: sortedDeleted

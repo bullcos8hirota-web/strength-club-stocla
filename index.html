@@ -63,6 +63,10 @@
                     <div class="text-[10px] font-bold text-sc-light/70 mt-1 whitespace-nowrap">Standard Program</div>
                 </div>
             </div>
+            <button id="btnOpenWorkoutsCover" type="button" class="tap-active w-full -mt-2 py-3 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 border border-sc-light/25 text-sc-white text-sm font-extrabold flex items-center justify-center gap-2 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">
+                <svg class="w-4 h-4 shrink-0 text-sc-light" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7m9-3v6m-3-3h6"/></svg>
+                <span>Workout の組み合わせを編集</span>
+            </button>
 
             <!-- Google ドライブ同期（config.js にクライアント ID があるときだけ表示） -->
             <div id="coverSync" class="hidden bg-sc-white/10 backdrop-blur-sm border border-sc-light/25 rounded-2xl p-4 space-y-3 text-left">
@@ -92,14 +96,14 @@
     <header class="sticky top-0 z-30 bg-sc-navy text-sc-white shadow-md px-4 py-3">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-sc-blue flex items-center justify-center border border-sc-light/20 shrink-0">
+                <div class="hidden min-[400px]:flex w-9 h-9 rounded-xl bg-sc-blue items-center justify-center border border-sc-light/20 shrink-0">
                     <svg class="w-5 h-5 text-sc-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M5 8v8M19 8v8M2 10v4M22 10v4"/>
                     </svg>
                 </div>
-                <div class="min-w-0">
-                    <div class="text-sm font-black tracking-wider leading-none whitespace-nowrap">STRENGTH CLUB</div>
-                    <div class="text-[10px] font-bold text-sc-light tracking-widest mt-0.5 whitespace-nowrap">ストクラ • Strength Tracker</div>
+                <div class="min-w-0 overflow-hidden">
+                    <div class="text-sm font-black tracking-wide min-[400px]:tracking-wider leading-none whitespace-nowrap truncate">STRENGTH CLUB</div>
+                    <div class="text-[10px] font-bold text-sc-light tracking-widest mt-0.5 whitespace-nowrap truncate">ストクラ • Strength Tracker</div>
                 </div>
             </div>
 
@@ -108,7 +112,10 @@
                     <span id="currentWorkoutBadge">Workout A</span>
                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                 </button>
-                <button id="btnShowCover" type="button" title="表紙に戻る" class="tap-active w-9 h-9 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 text-sc-white flex items-center justify-center border border-sc-light/20 shrink-0">
+                <button id="btnOpenWorkoutsHeader" type="button" title="Workout の組み合わせを編集" aria-label="Workout の組み合わせを編集" class="tap-active w-9 h-9 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 text-sc-white flex items-center justify-center border border-sc-light/20 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sc-light">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7m9-3v6m-3-3h6"/></svg>
+                </button>
+                <button id="btnShowCover" type="button" title="表紙に戻る" aria-label="表紙に戻る" class="tap-active w-9 h-9 rounded-xl bg-sc-white/10 hover:bg-sc-white/20 text-sc-white flex items-center justify-center border border-sc-light/20 shrink-0">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 </button>
             </div>
@@ -166,16 +173,26 @@
 
         <!-- Tab 2: History & Progression (履歴・推移) -->
         <section id="tabHistory" class="hidden space-y-5 fade-in">
+            <!-- Workout の組み合わせ -->
+            <div class="bg-white border-2 border-sc-light rounded-2xl p-4 space-y-3 shadow-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-black text-sc-navy whitespace-nowrap">Workout の組み合わせ</h2>
+                    <button id="btnOpenWorkoutsHistory" type="button" class="tap-active px-3 py-2 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-xs font-extrabold shadow-sm whitespace-nowrap shrink-0">編集する</button>
+                </div>
+                <div id="historyWorkouts" class="space-y-1.5"></div>
+            </div>
+
             <!-- SVG Line Chart Card -->
             <div class="bg-white border-2 border-sc-light rounded-2xl p-4 space-y-3 shadow-sm">
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="text-sm font-black text-sc-navy whitespace-nowrap">重量推移グラフ</h2>
-                    <select id="graphExerciseSelect" class="bg-sc-light border border-sc-blue/30 text-sc-navy text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-sc-blue">
+                    <select id="graphExerciseSelect" aria-label="グラフの種目" class="bg-sc-light border border-sc-blue/30 text-sc-navy text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-sc-blue">
                         <option value="squat">スクワット (ローバー)</option>
                         <option value="bench">ベンチプレス</option>
                         <option value="deadlift">デッドリフト</option>
                         <option value="ohp">オーバーヘッドプレス</option>
                         <option value="clean">パワークリーン</option>
+                        <option value="chinup">チンニング（加重）</option>
                     </select>
                 </div>
                 <div id="graphContainer" class="w-full h-48 bg-sc-white rounded-xl border border-sc-light flex items-center justify-center p-2"></div>
@@ -325,6 +342,39 @@
         </div>
     </div>
 
+    <!-- Workout の組み合わせを編集 -->
+    <div id="workoutsModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div role="dialog" aria-modal="true" aria-labelledby="workoutsModalTitle" class="bg-sc-white border-t-4 sm:border-2 border-sc-blue w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 id="workoutsModalTitle" class="text-lg font-black text-sc-navy whitespace-nowrap">Workout の組み合わせ</h3>
+                    <p class="text-[11px] font-bold text-sc-blue">保存すると次回から反映されます。記録と重量は消えません。</p>
+                </div>
+                <button type="button" id="btnWorkoutsClose" aria-label="閉じる（保存しない）" class="tap-active w-9 h-9 rounded-full bg-sc-light text-sc-navy font-black shrink-0">✕</button>
+            </div>
+            <div id="woEditorList" class="space-y-4"></div>
+            <button id="btnWoAddWorkout" type="button" class="tap-active w-full py-3 rounded-xl bg-white border-2 border-dashed border-sc-blue/50 hover:border-sc-blue text-sc-blue text-sm font-black whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">＋ ワークアウトを追加</button>
+
+            <div class="bg-white border-2 border-sc-light rounded-2xl overflow-hidden">
+                <div class="px-4 py-2.5 bg-sc-light">
+                    <h4 class="text-sm font-black text-sc-navy whitespace-nowrap">種目ごとの いつものセット数・回数</h4>
+                    <p class="text-[11px] font-bold text-sc-navy/60">次回以降の初期値です。その日の画面の ± はその日だけの変更です。</p>
+                </div>
+                <div id="woExerciseSettings" class="divide-y divide-sc-light"></div>
+            </div>
+
+            <p id="woError" role="alert" class="hidden text-xs font-black text-red-600"></p>
+            <div class="space-y-2.5">
+                <button id="btnWoSave" type="button" class="tap-active w-full py-4 rounded-xl bg-sc-navy hover:bg-[#193d68] text-sc-white font-black text-base shadow-lg whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">保存する</button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btnWoReset" type="button" class="tap-active py-3 rounded-xl bg-sc-light hover:bg-sc-navy/15 text-sc-navy text-xs font-extrabold whitespace-nowrap">基本に戻す</button>
+                    <button id="btnWoCancel" type="button" class="tap-active py-3 rounded-xl bg-sc-light hover:bg-sc-navy/15 text-sc-navy text-xs font-extrabold whitespace-nowrap">キャンセル</button>
+                </div>
+                <p class="text-[10px] font-bold text-sc-navy/50 text-center">基本: A = SQ / BP / DL ・ B = SQ / OHP / DL</p>
+            </div>
+        </div>
+    </div>
+
     <!-- Confirm / Message Modal -->
     <div id="messageModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-sc-navy/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-sc-white border-2 border-sc-blue w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
@@ -347,22 +397,34 @@
             'use strict';
 
             const STORAGE_KEY = 'strength_club_stocla_v3';
-            const SCHEMA_VERSION = 2; // 2: updatedAt・nextWorkoutUpdatedAt・deletedIds を追加（同期のため）
+            const SCHEMA_VERSION = 3; // 2: updatedAt・nextWorkoutUpdatedAt・deletedIds を追加（同期のため） / 3: workouts・workoutsUpdatedAt（組み合わせ）を追加
             const EPOCH = '1970-01-01T00:00:00.000Z'; // 一度も変えていない初期値の時刻（同期ではどの変更にも負ける）
             const BAR_WEIGHT = 20;
             const AVAILABLE_PLATES = [20, 15, 10, 5, 2.5, 1.25, 0.5];
+            const WORKOUT_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']; // ワークアウトは最大6つ
+            const MAX_EXERCISES_PER_WORKOUT = 6;
+            const MAX_DEFAULT_SETS = 10; // 編集画面で決める「いつものセット数」1〜10
+            const MAX_DEFAULT_REPS = 10; // 「回数」1〜10
 
             const DEFAULT_DATA = {
                 schemaVersion: SCHEMA_VERSION,
                 updatedAt: EPOCH,
                 nextWorkout: 'A',
                 nextWorkoutUpdatedAt: EPOCH,
+                // ワークアウトの組み合わせ（基本: A = SQ/BP/DL、B = SQ/OHP/DL）。order の順に回す
+                workouts: {
+                    order: ['A', 'B'],
+                    items: { A: ['squat', 'bench', 'deadlift'], B: ['squat', 'ohp', 'deadlift'] }
+                },
+                workoutsUpdatedAt: EPOCH,
                 exercises: {
                     squat:    { id: 'squat',    short: 'SQ',  name: 'スクワット (ローバー)', sub: '下半身・体幹',   weight: 60, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
                     bench:    { id: 'bench',    short: 'BP',  name: 'ベンチプレス',         sub: '上半身プレス',   weight: 50, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
                     deadlift: { id: 'deadlift', short: 'DL',  name: 'デッドリフト',         sub: '背面・股関節',   weight: 80, increment: 2.5, sets: 1, reps: 5, failCount: 0, updatedAt: EPOCH },
                     ohp:      { id: 'ohp',      short: 'OHP', name: 'オーバーヘッドプレス', sub: '肩・体幹プレス', weight: 30, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    clean:    { id: 'clean',    short: 'PC',  name: 'パワークリーン',       sub: '爆発力・連動性', weight: 40, increment: 2.5, sets: 5, reps: 3, failCount: 0, updatedAt: EPOCH }
+                    clean:    { id: 'clean',    short: 'PC',  name: 'パワークリーン',       sub: '爆発力・連動性', weight: 40, increment: 2.5, sets: 5, reps: 3, failCount: 0, updatedAt: EPOCH },
+                    // 自重系: weight は加重の kg（0 = 自重）。プレート計算機は出さない
+                    chinup:   { id: 'chinup',   short: 'CH',  name: 'チンニング',           sub: '背中・腕',       weight: 0,  increment: 2.5, sets: 3, reps: 10, failCount: 0, bodyweight: true, updatedAt: EPOCH }
                 },
                 history: [],
                 deletedIds: {}
@@ -396,10 +458,17 @@
                         if (parsed.exercises[k]) {
                             mergedExercises[k] = Object.assign({}, base.exercises[k], parsed.exercises[k]);
                             mergedExercises[k].updatedAt = parsed.exercises[k].updatedAt || legacyStamp;
+                            // 自重系かどうかはアプリ側で決める
+                            if (base.exercises[k].bodyweight) mergedExercises[k].bodyweight = true;
+                            else delete mergedExercises[k].bodyweight;
                         }
                     });
                 }
-                const validNext = parsed.nextWorkout === 'A' || parsed.nextWorkout === 'B';
+                // 組み合わせがない（古いデータ）・壊れているときは基本で補う。時刻は初期値のまま（どの変更にも負ける）
+                const parsedWorkouts = normalizeWorkouts(parsed.workouts, mergedExercises);
+                const workouts = parsedWorkouts || base.workouts;
+                const workoutsUpdatedAt = parsedWorkouts ? (parsed.workoutsUpdatedAt || EPOCH) : EPOCH;
+                const validNext = workouts.order.indexOf(parsed.nextWorkout) !== -1;
                 const deletedIds = {};
                 if (parsed.deletedIds && typeof parsed.deletedIds === 'object' && !Array.isArray(parsed.deletedIds)) {
                     Object.keys(parsed.deletedIds).forEach(function (k) { deletedIds[k] = String(parsed.deletedIds[k]); });
@@ -407,14 +476,34 @@
                 return {
                     schemaVersion: SCHEMA_VERSION,
                     updatedAt: parsed.updatedAt || legacyStamp,
-                    nextWorkout: validNext ? parsed.nextWorkout : 'A',
+                    nextWorkout: validNext ? parsed.nextWorkout : workouts.order[0],
                     nextWorkoutUpdatedAt: parsed.nextWorkoutUpdatedAt || (validNext ? legacyStamp : EPOCH),
+                    workouts: workouts,
+                    workoutsUpdatedAt: workoutsUpdatedAt,
                     exercises: mergedExercises,
                     history: Array.isArray(parsed.history)
                         ? parsed.history.filter(function (h) { return h && typeof h === 'object' && h.id !== undefined && Array.isArray(h.exercises); })
                         : [],
                     deletedIds: deletedIds
                 };
+            }
+
+            // 組み合わせの形をそろえる。使えない文字・知らない種目・重複・空のワークアウトは外す。何も残らなければ null
+            function normalizeWorkouts(w, exercises) {
+                if (!w || typeof w !== 'object' || !Array.isArray(w.order) || !w.items || typeof w.items !== 'object') return null;
+                const order = [];
+                const items = {};
+                w.order.forEach(function (k) {
+                    if (WORKOUT_LETTERS.indexOf(k) === -1 || order.indexOf(k) !== -1) return;
+                    const raw = Array.isArray(w.items[k]) ? w.items[k] : [];
+                    const list = raw.filter(function (id, i) { return exercises[id] && raw.indexOf(id) === i; }).slice(0, MAX_EXERCISES_PER_WORKOUT);
+                    if (!list.length) return;
+                    order.push(k);
+                    items[k] = list;
+                });
+                if (!order.length) return null;
+                order.sort();
+                return { order: order, items: items };
             }
 
             function loadData() {
@@ -462,7 +551,31 @@
             }
 
             function getWorkoutIds(type) {
-                return type === 'A' ? ['squat', 'bench', 'deadlift'] : ['squat', 'ohp', 'clean'];
+                const w = appData.workouts;
+                return (w.items[type] || w.items[w.order[0]]).slice();
+            }
+
+            // 組み合わせの順に次のワークアウトへ（A → B → C → A）
+            function nextWorkoutAfter(type) {
+                const order = appData.workouts.order;
+                const i = order.indexOf(type);
+                return order[(i + 1) % order.length] || order[0];
+            }
+
+            function isBodyweight(id) {
+                const ex = appData.exercises[id];
+                return !!(ex && ex.bodyweight);
+            }
+
+            // 自重系は「自重」「+5kg」、それ以外は「60kg」
+            function formatWeight(id, w) {
+                const n = Number(w) || 0;
+                if (isBodyweight(id)) return n > 0 ? '+' + n + 'kg' : '自重';
+                return n + 'kg';
+            }
+
+            function hasSessionProgress() {
+                return currentSession.some(function (ex) { return ex.sets.some(function (s) { return s.completed; }); });
             }
 
             function showToast(msg) {
@@ -567,7 +680,7 @@
             function applySyncedData(merged) {
                 appData = normalizeData(merged);
                 persistLocal();
-                const inProgress = currentSession.some(function (ex) { return ex.sets.some(function (s) { return s.completed; }); });
+                const inProgress = hasSessionProgress();
                 if (!inProgress) {
                     initSession();
                     renderWorkoutTab();
@@ -669,6 +782,7 @@
                         increment: Number(ex.increment) || 2.5,
                         targetReps: Number(ex.reps) || 5,
                         failCount: Number(ex.failCount) || 0,
+                        bodyweight: !!ex.bodyweight,
                         sets: sets
                     };
                 });
@@ -681,6 +795,378 @@
                 document.getElementById('coverExercisesPreview').textContent = shorts;
                 document.getElementById('currentWorkoutBadge').textContent = 'Workout ' + appData.nextWorkout;
                 document.getElementById('workoutTitle').textContent = 'Workout ' + appData.nextWorkout;
+                renderWorkoutsSummary();
+                refreshPastWorkoutOptions();
+            }
+
+            // 履歴タブの上の「Workout の組み合わせ」
+            function renderWorkoutsSummary() {
+                const box = document.getElementById('historyWorkouts');
+                box.innerHTML = '';
+                appData.workouts.order.forEach(function (k) {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center gap-2 text-sm';
+                    row.setAttribute('data-workout-summary', k);
+                    const badge = document.createElement('span');
+                    badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-black bg-sc-navy text-sc-white whitespace-nowrap shrink-0';
+                    badge.textContent = 'Workout ' + k;
+                    const list = document.createElement('span');
+                    list.className = 'font-bold text-sc-navy truncate';
+                    list.textContent = getWorkoutIds(k).map(function (id) { return appData.exercises[id].short; }).join(' / ');
+                    row.appendChild(badge);
+                    row.appendChild(list);
+                    if (k === appData.nextWorkout) {
+                        const next = document.createElement('span');
+                        next.className = 'ml-auto px-2 py-0.5 rounded-md text-[10px] font-black bg-sc-blue text-sc-white whitespace-nowrap shrink-0';
+                        next.textContent = '次回';
+                        row.appendChild(next);
+                    }
+                    box.appendChild(row);
+                });
+            }
+
+            // 「過去の記録を追加」のメニューを今の組み合わせに合わせる
+            function refreshPastWorkoutOptions() {
+                const sel = document.getElementById('pastWorkoutType');
+                const prev = sel.value;
+                sel.innerHTML = '';
+                appData.workouts.order.forEach(function (k) {
+                    const opt = document.createElement('option');
+                    opt.value = k;
+                    opt.textContent = 'Workout ' + k + '（' + getWorkoutIds(k).map(function (id) { return appData.exercises[id].short; }).join(' / ') + '）';
+                    sel.appendChild(opt);
+                });
+                sel.value = appData.workouts.order.indexOf(prev) !== -1 ? prev : appData.workouts.order[0];
+            }
+
+            /* ---------- Workout の組み合わせを編集 ---------- */
+            let woDraft = null;   // { order, items } の下書き（保存するまで appData は変えない）
+            let woDraftEx = null; // 種目ごとの いつものセット数・回数 { id: { sets, reps } }
+
+            function exerciseIdList() {
+                return Object.keys(DEFAULT_DATA.exercises); // 候補の表示順
+            }
+
+            function clampInt(v, min, max) {
+                const n = parseInt(v, 10);
+                return Math.max(min, Math.min(max, isNaN(n) ? min : n));
+            }
+
+            function openWorkoutsModal() {
+                woDraft = JSON.parse(JSON.stringify(appData.workouts));
+                woDraftEx = {};
+                exerciseIdList().forEach(function (id) {
+                    const ex = appData.exercises[id];
+                    woDraftEx[id] = { sets: clampInt(ex.sets, 1, MAX_DEFAULT_SETS), reps: clampInt(ex.reps, 1, MAX_DEFAULT_REPS) };
+                });
+                renderWorkoutsEditor();
+                openModal('workoutsModal');
+                document.getElementById('btnWorkoutsClose').focus();
+            }
+
+            function closeWorkoutsModal() {
+                closeModal('workoutsModal');
+                woDraft = null;
+                woDraftEx = null;
+            }
+
+            function woDraftError() {
+                for (let i = 0; i < woDraft.order.length; i++) {
+                    const k = woDraft.order[i];
+                    if (!woDraft.items[k] || woDraft.items[k].length === 0) return 'Workout ' + k + ' に種目を1つ以上入れてください';
+                }
+                return '';
+            }
+
+            function woButton(label, aria, focusKey, disabled, onClick, extra) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'tap-active w-9 h-9 rounded-lg bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-sm font-black flex items-center justify-center shrink-0 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-sc-light disabled:hover:text-sc-navy ' + (extra || '');
+                b.textContent = label;
+                b.setAttribute('aria-label', aria);
+                b.setAttribute('data-focus', focusKey);
+                b.disabled = !!disabled;
+                b.addEventListener('click', onClick);
+                return b;
+            }
+
+            // focusKey: 描き直したあとにフォーカスを戻すボタン（キーボードで続けて操作できるように）
+            function renderWorkoutsEditor(focusKey) {
+                const list = document.getElementById('woEditorList');
+                list.innerHTML = '';
+                woDraft.order.forEach(function (k) {
+                    const items = woDraft.items[k] || (woDraft.items[k] = []);
+                    const card = document.createElement('div');
+                    card.className = 'bg-white border-2 border-sc-light rounded-2xl overflow-hidden shadow-sm';
+                    card.setAttribute('data-wo-card', k);
+
+                    const head = document.createElement('div');
+                    head.className = 'bg-sc-navy text-sc-white px-4 py-2.5 flex items-center justify-between gap-2';
+                    const title = document.createElement('h4');
+                    title.className = 'text-base font-black whitespace-nowrap';
+                    title.textContent = 'Workout ' + k;
+                    const right = document.createElement('div');
+                    right.className = 'flex items-center gap-2 shrink-0';
+                    const count = document.createElement('span');
+                    count.className = 'text-[11px] font-bold text-sc-light/80 whitespace-nowrap';
+                    count.textContent = items.length + ' / ' + MAX_EXERCISES_PER_WORKOUT + ' 種目';
+                    const del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'tap-active px-2.5 py-1.5 rounded-lg bg-sc-white/10 hover:bg-red-600 border border-sc-light/20 text-[11px] font-extrabold text-sc-white whitespace-nowrap disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-sc-white/10';
+                    del.textContent = '削除';
+                    del.setAttribute('aria-label', 'Workout ' + k + ' を削除');
+                    del.setAttribute('data-focus', 'del:' + k);
+                    del.disabled = woDraft.order.length <= 1; // 最低1つは残す
+                    del.addEventListener('click', function () {
+                        woDraft.order = woDraft.order.filter(function (x) { return x !== k; });
+                        delete woDraft.items[k];
+                        renderWorkoutsEditor('addWorkout');
+                    });
+                    right.appendChild(count);
+                    right.appendChild(del);
+                    head.appendChild(title);
+                    head.appendChild(right);
+                    card.appendChild(head);
+
+                    const ul = document.createElement('ul');
+                    ul.className = 'divide-y divide-sc-light';
+                    items.forEach(function (id, i) {
+                        const ex = appData.exercises[id];
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center gap-2 px-3 py-2';
+                        li.setAttribute('data-wo-item', id);
+                        const short = document.createElement('span');
+                        short.className = 'w-11 text-center text-[11px] font-black bg-sc-light text-sc-navy rounded-md py-1 shrink-0';
+                        short.textContent = ex.short;
+                        const name = document.createElement('span');
+                        name.className = 'flex-1 min-w-0 text-sm font-bold text-sc-navy truncate';
+                        name.textContent = ex.name;
+                        li.appendChild(short);
+                        li.appendChild(name);
+                        li.appendChild(woButton('↑', ex.name + ' を上へ', 'up:' + k + ':' + id, i === 0, function () {
+                            items.splice(i, 1);
+                            items.splice(i - 1, 0, id);
+                            renderWorkoutsEditor(i - 1 === 0 ? 'down:' + k + ':' + id : 'up:' + k + ':' + id);
+                        }));
+                        li.appendChild(woButton('↓', ex.name + ' を下へ', 'down:' + k + ':' + id, i === items.length - 1, function () {
+                            items.splice(i, 1);
+                            items.splice(i + 1, 0, id);
+                            renderWorkoutsEditor(i + 1 === items.length - 1 ? 'up:' + k + ':' + id : 'down:' + k + ':' + id);
+                        }));
+                        li.appendChild(woButton('✕', ex.name + ' を Workout ' + k + ' から外す', 'rm:' + k + ':' + id, false, function () {
+                            items.splice(i, 1);
+                            renderWorkoutsEditor('add:' + k);
+                        }, 'text-red-600'));
+                        ul.appendChild(li);
+                    });
+                    card.appendChild(ul);
+
+                    if (items.length === 0) {
+                        const empty = document.createElement('p');
+                        empty.className = 'px-4 py-3 text-xs font-bold text-red-600';
+                        empty.textContent = '種目を1つ以上入れてください';
+                        card.appendChild(empty);
+                    }
+
+                    // 候補から選んで追加（同じ種目は入れられない）
+                    const candidates = exerciseIdList().filter(function (id) { return items.indexOf(id) === -1; });
+                    const full = items.length >= MAX_EXERCISES_PER_WORKOUT;
+                    const addRow = document.createElement('div');
+                    addRow.className = 'flex items-center gap-2 p-3 bg-sc-white border-t border-sc-light';
+                    const lbl = document.createElement('label');
+                    lbl.className = 'sr-only';
+                    lbl.setAttribute('for', 'woAddSel_' + k);
+                    lbl.textContent = 'Workout ' + k + ' に追加する種目';
+                    const sel = document.createElement('select');
+                    sel.id = 'woAddSel_' + k;
+                    sel.className = 'flex-1 min-w-0 bg-white border-2 border-sc-light rounded-xl px-2 py-2 text-sm font-bold text-sc-navy focus:outline-none focus:border-sc-blue disabled:opacity-40';
+                    candidates.forEach(function (id) {
+                        const opt = document.createElement('option');
+                        opt.value = id;
+                        opt.textContent = appData.exercises[id].short + '  ' + appData.exercises[id].name;
+                        sel.appendChild(opt);
+                    });
+                    sel.disabled = full || candidates.length === 0;
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'button';
+                    addBtn.className = 'tap-active px-4 py-2.5 rounded-xl bg-sc-blue hover:bg-[#35639a] text-sc-white text-sm font-black whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed';
+                    addBtn.textContent = full ? '最大6種目' : '＋ 追加';
+                    addBtn.setAttribute('aria-label', full ? 'Workout ' + k + ' は最大6種目です' : 'Workout ' + k + ' に種目を追加');
+                    addBtn.setAttribute('data-focus', 'add:' + k);
+                    addBtn.disabled = sel.disabled;
+                    addBtn.addEventListener('click', function () {
+                        const id = sel.value;
+                        if (!id || items.indexOf(id) !== -1 || items.length >= MAX_EXERCISES_PER_WORKOUT) return;
+                        items.push(id);
+                        renderWorkoutsEditor('add:' + k);
+                    });
+                    addRow.appendChild(lbl);
+                    addRow.appendChild(sel);
+                    addRow.appendChild(addBtn);
+                    card.appendChild(addRow);
+                    list.appendChild(card);
+                });
+
+                const addWorkoutBtn = document.getElementById('btnWoAddWorkout');
+                addWorkoutBtn.disabled = woDraft.order.length >= WORKOUT_LETTERS.length;
+                addWorkoutBtn.textContent = addWorkoutBtn.disabled ? 'ワークアウトは最大6つです' : '＋ ワークアウトを追加';
+                addWorkoutBtn.setAttribute('data-focus', 'addWorkout');
+
+                renderExerciseSettings();
+
+                const err = woDraftError();
+                const errEl = document.getElementById('woError');
+                errEl.textContent = err;
+                errEl.classList.toggle('hidden', !err);
+                document.getElementById('btnWoSave').disabled = !!err;
+
+                if (focusKey) {
+                    const modal = document.getElementById('workoutsModal');
+                    const target = modal.querySelector('[data-focus="' + focusKey + '"]');
+                    if (target && !target.disabled) target.focus();
+                    else document.getElementById('btnWoAddWorkout').disabled ? document.getElementById('btnWoSave').focus() : document.getElementById('btnWoAddWorkout').focus();
+                }
+            }
+
+            function renderExerciseSettings() {
+                const box = document.getElementById('woExerciseSettings');
+                box.innerHTML = '';
+                exerciseIdList().forEach(function (id) {
+                    const ex = appData.exercises[id];
+                    const d = woDraftEx[id];
+                    const row = document.createElement('div');
+                    row.className = 'px-4 py-3 space-y-2';
+                    row.setAttribute('data-wo-ex', id);
+                    const top = document.createElement('div');
+                    top.className = 'flex items-center gap-2';
+                    top.innerHTML = '<span class="w-11 text-center text-[11px] font-black bg-sc-light text-sc-navy rounded-md py-1 shrink-0"></span><span class="text-sm font-bold text-sc-navy truncate"></span>';
+                    top.children[0].textContent = ex.short;
+                    top.children[1].textContent = ex.name + (ex.bodyweight ? '（加重）' : '');
+                    row.appendChild(top);
+                    const grid = document.createElement('div');
+                    grid.className = 'grid grid-cols-2 gap-2';
+                    [
+                        { key: 'sets', label: 'セット数', max: MAX_DEFAULT_SETS },
+                        { key: 'reps', label: '回数', max: MAX_DEFAULT_REPS }
+                    ].forEach(function (f) {
+                        const cell = document.createElement('div');
+                        cell.className = 'flex items-center justify-between gap-1 bg-sc-white rounded-xl px-2 py-1.5 border border-sc-light';
+                        const l = document.createElement('span');
+                        l.className = 'text-[11px] font-extrabold text-sc-navy/70 whitespace-nowrap';
+                        l.textContent = f.label;
+                        const grp = document.createElement('div');
+                        grp.className = 'flex items-center gap-1 shrink-0';
+                        const val = document.createElement('span');
+                        val.className = 'w-6 text-center text-sm font-black text-sc-navy tabular-nums';
+                        val.textContent = String(d[f.key]);
+                        val.setAttribute('data-wo-' + f.key, id);
+                        val.setAttribute('aria-live', 'polite');
+                        const name = ex.name + ' のいつもの' + f.label;
+                        grp.appendChild(woButton('−', name + 'を減らす（今 ' + d[f.key] + '）', f.key + '-:' + id, d[f.key] <= 1, function () {
+                            d[f.key] = Math.max(1, d[f.key] - 1);
+                            renderWorkoutsEditor(f.key + '-:' + id);
+                        }, 'w-8 h-8'));
+                        grp.appendChild(val);
+                        grp.appendChild(woButton('＋', name + 'を増やす（今 ' + d[f.key] + '）', f.key + '+:' + id, d[f.key] >= f.max, function () {
+                            d[f.key] = Math.min(f.max, d[f.key] + 1);
+                            renderWorkoutsEditor(f.key + '+:' + id);
+                        }, 'w-8 h-8'));
+                        cell.appendChild(l);
+                        cell.appendChild(grp);
+                        grid.appendChild(cell);
+                    });
+                    row.appendChild(grid);
+                    box.appendChild(row);
+                });
+            }
+
+            function addDraftWorkout() {
+                const letter = WORKOUT_LETTERS.find(function (l) { return woDraft.order.indexOf(l) === -1; });
+                if (!letter) return;
+                woDraft.order = woDraft.order.concat(letter).sort();
+                woDraft.items[letter] = [];
+                renderWorkoutsEditor('add:' + letter);
+            }
+
+            function resetDraftToDefault() {
+                showMessageModal(
+                    '基本に戻す',
+                    '組み合わせを基本に戻します。\nA: SQ / BP / DL\nB: SQ / OHP / DL\n\n追加したワークアウト（C など）はなくなります。「保存する」を押すまで反映されません。記録・重量・いつものセット数と回数はそのままです。',
+                    [
+                        { label: 'キャンセル' },
+                        {
+                            label: '基本に戻す',
+                            primary: true,
+                            onClick: function () {
+                                woDraft = JSON.parse(JSON.stringify(DEFAULT_DATA.workouts));
+                                renderWorkoutsEditor();
+                                document.getElementById('btnWoSave').focus();
+                                showToast('基本の組み合わせにしました（保存で反映）');
+                            }
+                        }
+                    ],
+                    { vertical: true, focus: true }
+                );
+            }
+
+            function saveWorkoutsDraft() {
+                if (woDraftError()) { renderWorkoutsEditor(); return; }
+                const draft = normalizeWorkouts(woDraft, appData.exercises);
+                const cur = appData.nextWorkout;
+                const newNext = draft.order.indexOf(cur) !== -1 ? cur : draft.order[0];
+                const sessionIds = currentSession.map(function (ex) { return ex.id; });
+                const exChanged = exerciseIdList().filter(function (id) {
+                    const ex = appData.exercises[id];
+                    return woDraftEx[id].sets !== Number(ex.sets) || woDraftEx[id].reps !== Number(ex.reps);
+                });
+                const workoutsChanged = JSON.stringify(draft) !== JSON.stringify(appData.workouts);
+                if (!workoutsChanged && exChanged.length === 0) {
+                    closeWorkoutsModal();
+                    showToast('変更はありません');
+                    return;
+                }
+                const sessionChanged = newNext !== cur ||
+                    draft.items[newNext].join(',') !== sessionIds.join(',') ||
+                    exChanged.some(function (id) { return sessionIds.indexOf(id) !== -1; });
+                const exDraft = woDraftEx;
+
+                function apply() {
+                    const now = new Date().toISOString();
+                    if (workoutsChanged) {
+                        appData.workouts = draft;
+                        appData.workoutsUpdatedAt = now;
+                    }
+                    exChanged.forEach(function (id) {
+                        appData.exercises[id].sets = exDraft[id].sets;
+                        appData.exercises[id].reps = exDraft[id].reps;
+                        touchExercise(id);
+                    });
+                    if (newNext !== cur) {
+                        appData.nextWorkout = newNext;
+                        touchNextWorkout();
+                    }
+                    saveData();
+                    closeWorkoutsModal();
+                    if (sessionChanged) initSession();
+                    updateCoverAndHeader();
+                    renderWorkoutTab();
+                    if (!document.getElementById('tabHistory').classList.contains('hidden')) renderHistoryTab();
+                    showToast('Workout の組み合わせを保存しました');
+                }
+
+                if (sessionChanged && hasSessionProgress()) {
+                    showMessageModal(
+                        '実施中の記録があります',
+                        'Workout ' + cur + ' の実施中の入力（完了したセット）が消えます。\n保存してよいですか？\n\n重量と過去の記録は消えません。',
+                        [
+                            { label: 'キャンセル' },
+                            { label: '入力を消して保存', danger: true, onClick: apply }
+                        ],
+                        { vertical: true, focus: true }
+                    );
+                    return;
+                }
+                apply();
             }
 
             /* ---------- Render Active Workout ---------- */
@@ -735,15 +1221,16 @@
                     });
 
                     header.appendChild(titleWrap);
-                    header.appendChild(calcBtn);
+                    if (!ex.bodyweight) header.appendChild(calcBtn); // 自重系にはプレート計算機を出さない
                     card.appendChild(header);
 
-                    // Deload Banner (3 failures)
-                    if (ex.failCount >= 3) {
-                        const deloadW = roundToNearest(ex.weight * 0.9, 2.5);
+                    // Deload Banner (3 failures)。自重系で加重なしのときは下げようがないので出さない
+                    if (ex.failCount >= 3 && !(ex.bodyweight && ex.weight <= 0)) {
+                        let deloadW = roundToNearest(ex.weight * 0.9, 2.5);
+                        if (ex.bodyweight && deloadW >= ex.weight) deloadW = Math.max(0, Math.round((ex.weight - ex.increment) * 100) / 100);
                         const banner = document.createElement('div');
                         banner.className = 'mx-4 mt-4 p-3.5 rounded-2xl bg-red-50 border-2 border-red-200 flex items-center justify-between gap-2';
-                        banner.innerHTML = '<div class="text-xs font-bold text-red-900 leading-snug"><span class="block font-black text-red-600">3回連続ストール検知</span>10%デロード（' + deloadW + 'kg）を推奨</div>';
+                        banner.innerHTML = '<div class="text-xs font-bold text-red-900 leading-snug"><span class="block font-black text-red-600">3回連続ストール検知</span>10%デロード（' + formatWeight(ex.id, deloadW) + '）を推奨</div>';
                         const deloadBtn = document.createElement('button');
                         deloadBtn.type = 'button';
                         deloadBtn.className = 'tap-active shrink-0 px-3 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black whitespace-nowrap';
@@ -756,7 +1243,7 @@
                             touchExercise(ex.id);
                             saveData();
                             renderWorkoutTab();
-                            showToast(ex.name + ' を ' + deloadW + 'kg にデロードしました');
+                            showToast(ex.name + ' を ' + formatWeight(ex.id, deloadW) + ' にデロードしました');
                         });
                         banner.appendChild(deloadBtn);
                         card.appendChild(banner);
@@ -784,7 +1271,13 @@
                     const weightDisplayBtn = document.createElement('button');
                     weightDisplayBtn.type = 'button';
                     weightDisplayBtn.className = 'tap-active flex-1 h-14 rounded-2xl bg-white border-2 border-sc-blue/40 hover:border-sc-blue flex items-baseline justify-center gap-1 shadow-inner pt-2 whitespace-nowrap';
-                    weightDisplayBtn.innerHTML = '<span class="text-4xl font-black tracking-tight text-sc-navy leading-none">' + ex.weight + '</span><span class="text-sm font-extrabold text-sc-navy/60">kg</span>';
+                    weightDisplayBtn.setAttribute('data-weight-display', ex.id);
+                    if (ex.bodyweight && ex.weight <= 0) {
+                        weightDisplayBtn.innerHTML = '<span class="text-3xl font-black tracking-tight text-sc-navy leading-none">自重</span>';
+                    } else {
+                        weightDisplayBtn.innerHTML = '<span class="text-4xl font-black tracking-tight text-sc-navy leading-none">' + (ex.bodyweight ? '+' : '') + ex.weight + '</span><span class="text-sm font-extrabold text-sc-navy/60">kg</span>';
+                    }
+                    weightDisplayBtn.setAttribute('aria-label', (ex.bodyweight ? '加重 ' : '重量 ') + formatWeight(ex.id, ex.weight) + '（タップで入力）');
                     weightDisplayBtn.addEventListener('click', function () {
                         openKeypad(exIdx);
                     });
@@ -807,7 +1300,9 @@
 
                     const hint = document.createElement('div');
                     hint.className = 'text-center text-[10px] font-bold text-sc-navy/50 mt-1.5 whitespace-nowrap';
-                    hint.textContent = '数字タップでテンキー入力（刻み幅: ±' + ex.increment + 'kg）';
+                    hint.textContent = ex.bodyweight
+                        ? '加重を kg で入力（0 = 自重・刻み幅: ±' + ex.increment + 'kg）'
+                        : '数字タップでテンキー入力（刻み幅: ±' + ex.increment + 'kg）';
 
                     weightBox.appendChild(ctrlRow);
                     weightBox.appendChild(hint);
@@ -832,6 +1327,7 @@
                     decSetBtn.type = 'button';
                     decSetBtn.className = 'tap-active w-9 h-8 rounded-lg bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-base font-black flex items-center justify-center transition-colors whitespace-nowrap shrink-0';
                     decSetBtn.textContent = '−';
+                    decSetBtn.setAttribute('aria-label', ex.name + ' のセット数を減らす（今日だけ）');
                     decSetBtn.addEventListener('click', function () {
                         if (ex.sets.length > 1) {
                             ex.sets.pop();
@@ -847,6 +1343,7 @@
                     incSetBtn.type = 'button';
                     incSetBtn.className = 'tap-active w-9 h-8 rounded-lg bg-sc-light hover:bg-sc-navy hover:text-sc-white text-sc-navy text-base font-black flex items-center justify-center transition-colors whitespace-nowrap shrink-0';
                     incSetBtn.textContent = '＋';
+                    incSetBtn.setAttribute('aria-label', ex.name + ' のセット数を増やす（今日だけ）');
                     incSetBtn.addEventListener('click', function () {
                         if (ex.sets.length < 10) {
                             ex.sets.push({ repsDone: null, completed: false });
@@ -923,7 +1420,7 @@
                 kpTargetExIdx = exIdx;
                 const ex = currentSession[exIdx];
                 kpBuffer = String(ex.weight);
-                document.getElementById('keypadTitle').textContent = ex.name + ' (kg)';
+                document.getElementById('keypadTitle').textContent = ex.name + (ex.bodyweight ? ' 加重 (kg・0 = 自重)' : ' (kg)');
                 document.getElementById('keypadValue').textContent = kpBuffer;
                 openModal('keypadModal');
             }
@@ -1020,7 +1517,7 @@
                         const nextW = Math.round((ex.weight + master.increment) * 100) / 100;
                         master.weight = nextW;
                         master.failCount = 0;
-                        summary.push('✅ ' + ex.name + ': 達成 → 次回 ' + nextW + 'kg (+' + master.increment + 'kg)');
+                        summary.push('✅ ' + ex.name + ': 達成 → 次回 ' + formatWeight(ex.id, nextW) + ' (+' + master.increment + 'kg)');
                     } else {
                         master.failCount = (master.failCount || 0) + 1;
                         summary.push('⚠️ ' + ex.name + ': 未達 (' + master.failCount + '/3) → 次回 ' + (master.failCount >= 3 ? 'デロード推奨' : '同重量'));
@@ -1049,7 +1546,7 @@
                     return new Date(b.date) - new Date(a.date);
                 });
 
-                appData.nextWorkout = appData.nextWorkout === 'A' ? 'B' : 'A';
+                appData.nextWorkout = nextWorkoutAfter(appData.nextWorkout);
                 touchNextWorkout();
                 saveData();
 
@@ -1121,7 +1618,7 @@
                             '<div class="flex items-center justify-between gap-2 text-sm">' +
                             '<span class="font-bold text-sc-navy truncate">' + ex.name + '</span>' +
                             '<div class="flex items-center gap-2 shrink-0 whitespace-nowrap">' +
-                            '<span class="font-black text-sc-navy">' + ex.weight + 'kg' + (setsCount ? ' (' + setsCount + 'S)' : '') + '</span>' +
+                            '<span class="font-black text-sc-navy">' + formatWeight(ex.id, ex.weight) + (setsCount ? ' (' + setsCount + 'S)' : '') + '</span>' +
                             '<span class="px-2 py-0.5 rounded-md text-[10px] font-black ' + (ex.passed ? 'bg-sc-blue text-sc-white' : 'bg-sc-light text-sc-navy') + '">' + (ex.passed ? '達成' : '未達') + '</span>' +
                             '</div></div>'
                         );
@@ -1194,8 +1691,8 @@
 
                 const diff = (points[points.length - 1].value - points[0].value).toFixed(1);
                 stats.innerHTML =
-                    '<span>初回: ' + points[0].value + 'kg</span>' +
-                    '<span>最高: ' + maxV + 'kg</span>' +
+                    '<span>初回: ' + formatWeight(exId, points[0].value) + '</span>' +
+                    '<span>最高: ' + formatWeight(exId, maxV) + '</span>' +
                     '<span class="text-sc-blue font-black">推移: ' + (Number(diff) >= 0 ? '+' : '') + diff + 'kg</span>';
             }
 
@@ -1210,13 +1707,13 @@
                         '<div class="p-3 rounded-xl bg-sc-white border border-sc-light space-y-2">' +
                         '<div class="flex items-center justify-between gap-2">' +
                         '<span class="text-xs font-black text-sc-navy whitespace-nowrap">' + ex.name + '</span>' +
-                        '<select id="pastP_' + id + '" class="bg-white border-2 border-sc-light rounded-lg px-2 py-1 text-xs font-bold text-sc-navy">' +
+                        '<select id="pastP_' + id + '" aria-label="' + ex.name + ' の結果" class="bg-white border-2 border-sc-light rounded-lg px-2 py-1 text-xs font-bold text-sc-navy">' +
                         '<option value="true">達成</option><option value="false">未達</option></select>' +
                         '</div>' +
                         '<div class="grid grid-cols-3 gap-2">' +
-                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">重量(kg)</label><input type="number" step="0.5" id="pastW_' + id + '" value="' + ex.weight + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
-                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">セット数</label><input type="number" min="1" max="10" id="pastS_' + id + '" value="' + ex.sets + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
-                        '<div><label class="block text-[10px] font-bold text-sc-navy/60">回数</label><input type="number" min="1" max="30" id="pastR_' + id + '" value="' + ex.reps + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label for="pastW_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">' + (ex.bodyweight ? '加重(kg・0=自重)' : '重量(kg)') + '</label><input type="number" min="0" step="0.5" id="pastW_' + id + '" value="' + ex.weight + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label for="pastS_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">セット数</label><input type="number" min="1" max="10" id="pastS_' + id + '" value="' + ex.sets + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
+                        '<div><label for="pastR_' + id + '" class="block text-[10px] font-bold text-sc-navy/60">回数</label><input type="number" min="1" max="30" id="pastR_' + id + '" value="' + ex.reps + '" class="w-full bg-white border-2 border-sc-light rounded-lg px-2 py-1.5 text-center text-sm font-black text-sc-navy"></div>' +
                         '</div></div>'
                     );
                 }).join('');
@@ -1234,7 +1731,8 @@
                     const sEl = document.getElementById('pastS_' + id);
                     const rEl = document.getElementById('pastR_' + id);
                     const pEl = document.getElementById('pastP_' + id);
-                    const w = wEl ? (parseFloat(wEl.value) || ex.weight) : ex.weight;
+                    const wVal = wEl ? parseFloat(wEl.value) : NaN;
+                    const w = isNaN(wVal) || wVal < 0 ? ex.weight : wVal; // 0（自重）もそのまま使う
                     const setCount = sEl ? Math.max(1, Math.min(10, parseInt(sEl.value, 10) || ex.sets)) : ex.sets;
                     const repsVal = rEl ? Math.max(1, Math.min(30, parseInt(rEl.value, 10) || ex.reps)) : ex.reps;
                     const passed = pEl ? pEl.value === 'true' : true;
@@ -1388,8 +1886,23 @@
                     updateCoverAndHeader();
                     document.getElementById('coverScreen').classList.remove('hidden');
                 });
+                // Workout の組み合わせを編集
+                ['btnOpenWorkoutsCover', 'btnOpenWorkoutsHeader', 'btnOpenWorkoutsHistory'].forEach(function (id) {
+                    document.getElementById(id).addEventListener('click', openWorkoutsModal);
+                });
+                document.getElementById('btnWorkoutsClose').addEventListener('click', closeWorkoutsModal);
+                document.getElementById('btnWoCancel').addEventListener('click', closeWorkoutsModal);
+                document.getElementById('btnWoAddWorkout').addEventListener('click', addDraftWorkout);
+                document.getElementById('btnWoReset').addEventListener('click', resetDraftToDefault);
+                document.getElementById('btnWoSave').addEventListener('click', saveWorkoutsDraft);
+                document.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Escape') return;
+                    if (!document.getElementById('messageModal').classList.contains('hidden')) return;
+                    if (!document.getElementById('workoutsModal').classList.contains('hidden')) closeWorkoutsModal();
+                });
+
                 document.getElementById('btnToggleWorkoutHeader').addEventListener('click', function () {
-                    appData.nextWorkout = appData.nextWorkout === 'A' ? 'B' : 'A';
+                    appData.nextWorkout = nextWorkoutAfter(appData.nextWorkout);
                     touchNextWorkout();
                     saveData();
                     initSession();

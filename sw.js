@@ -1,6 +1,6 @@
 // オフライン用の service worker。アプリのファイルを先に保存し、以後は保存したものから開く。
 // ファイルを変えたら CACHE の版を上げる（上げないと端末に古い版が残る）。
-const CACHE = 'strength-club-v3';
+const CACHE = 'strength-club-v5';
 const ASSETS = [
   './',
   './index.html',
