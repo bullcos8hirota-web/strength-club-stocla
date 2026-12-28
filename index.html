@@ -190,7 +190,7 @@
                         <option value="squat">スクワット (ローバー)</option>
                         <option value="bench">ベンチプレス</option>
                         <option value="deadlift">デッドリフト</option>
-                        <option value="ohp">オーバーヘッドプレス</option>
+                        <option value="ohp">プレス</option>
                         <option value="clean">パワークリーン</option>
                         <option value="chinup">チンニング（加重）</option>
                     </select>
@@ -421,7 +421,7 @@
                     squat:    { id: 'squat',    short: 'SQ',  name: 'スクワット (ローバー)', sub: '下半身・体幹',   weight: 60, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
                     bench:    { id: 'bench',    short: 'BP',  name: 'ベンチプレス',         sub: '上半身プレス',   weight: 50, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
                     deadlift: { id: 'deadlift', short: 'DL',  name: 'デッドリフト',         sub: '背面・股関節',   weight: 80, increment: 2.5, sets: 1, reps: 5, failCount: 0, updatedAt: EPOCH },
-                    ohp:      { id: 'ohp',      short: 'OHP', name: 'オーバーヘッドプレス', sub: '肩・体幹プレス', weight: 30, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
+                    ohp:      { id: 'ohp',      short: 'OHP', name: 'プレス', sub: '肩・体幹プレス', weight: 30, increment: 2.5, sets: 3, reps: 5, failCount: 0, updatedAt: EPOCH },
                     clean:    { id: 'clean',    short: 'PC',  name: 'パワークリーン',       sub: '爆発力・連動性', weight: 40, increment: 2.5, sets: 5, reps: 3, failCount: 0, updatedAt: EPOCH },
                     // 自重系: weight は加重の kg（0 = 自重）。プレート計算機は出さない
                     chinup:   { id: 'chinup',   short: 'CH',  name: 'チンニング',           sub: '背中・腕',       weight: 0,  increment: 2.5, sets: 3, reps: 10, failCount: 0, bodyweight: true, updatedAt: EPOCH }
@@ -458,7 +458,10 @@
                         if (parsed.exercises[k]) {
                             mergedExercises[k] = Object.assign({}, base.exercises[k], parsed.exercises[k]);
                             mergedExercises[k].updatedAt = parsed.exercises[k].updatedAt || legacyStamp;
-                            // 自重系かどうかはアプリ側で決める
+                            // 種目の名前と自重系かどうかはアプリ側で決める（保存済みの古い名前を使わない）
+                            mergedExercises[k].name = base.exercises[k].name;
+                            mergedExercises[k].short = base.exercises[k].short;
+                            mergedExercises[k].sub = base.exercises[k].sub;
                             if (base.exercises[k].bodyweight) mergedExercises[k].bodyweight = true;
                             else delete mergedExercises[k].bodyweight;
                         }

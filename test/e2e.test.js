@@ -81,7 +81,7 @@ test('古い形の端末データ（schemaVersion なし）も読めて、新し
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const old = {
     nextWorkout: 'B',
-    exercises: { squat: { id: 'squat', short: 'SQ', name: 'スクワット (ローバー)', sub: '下半身・体幹', weight: 102.5, increment: 2.5, sets: 3, reps: 5, failCount: 1 } },
+    exercises: { squat: { id: 'squat', short: 'SQ', name: 'スクワット (ローバー)', sub: '下半身・体幹', weight: 102.5, increment: 2.5, sets: 3, reps: 5, failCount: 1 }, ohp: { id: 'ohp', short: 'OHP', name: 'オーバーヘッドプレス', sub: '肩・体幹プレス', weight: 40, increment: 2.5, sets: 3, reps: 5, failCount: 0 } },
     history: [{ id: 1700000000000, date: '2026-11-01T12:00:00.000Z', workoutType: 'A', note: 'old', exercises: [{ id: 'squat', name: 'スクワット (ローバー)', weight: 100, passed: true, sets: [] }] }],
   };
   await ctx.addInitScript((d) => { if (!localStorage.getItem('strength_club_stocla_v3')) localStorage.setItem('strength_club_stocla_v3', d); }, JSON.stringify(old));
@@ -108,7 +108,7 @@ test('古い形の端末データ（schemaVersion なし）も読めて、新し
   assert.match(await page.textContent('#historyList'), /100kg/);
   await page.click('#navWorkout');
   assert.equal(await page.textContent('#workoutTitle'), 'Workout B');
-  assert.deepEqual(await page.$$eval('#exerciseList h3', (els) => els.map((e) => e.textContent)), ['スクワット (ローバー)', 'オーバーヘッドプレス', 'デッドリフト']);
+  assert.deepEqual(await page.$$eval('#exerciseList h3', (els) => els.map((e) => e.textContent)), ['スクワット (ローバー)', 'プレス', 'デッドリフト']);
   assert.equal(await page.textContent('[data-weight-display="squat"]'), '102.5kg');
   await page.click('#navHistory');
   // 削除すると tombstone が残る

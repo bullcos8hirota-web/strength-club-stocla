@@ -58,7 +58,7 @@ test('新規: A = SQ/BP/DL、B = SQ/OHP/DL。保存で次回が B、さらに保
   await finishWith(page, [page.locator('#exerciseList button.rounded-full').first()]);
   assert.equal(await page.textContent('#workoutTitle'), 'Workout B');
   assert.equal(await page.textContent('#currentWorkoutBadge'), 'Workout B');
-  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'オーバーヘッドプレス', 'デッドリフト']);
+  assert.deepEqual(await names(page), ['スクワット (ローバー)', 'プレス', 'デッドリフト']);
   if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'stocla-workout-b.png'), fullPage: true });
   await page.click('#btnShowCover');
   assert.equal(await page.textContent('#coverExercisesPreview'), 'SQ / OHP / DL');
